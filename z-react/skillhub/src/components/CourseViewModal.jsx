@@ -1,5 +1,6 @@
 
-import { useEffect } from "react";
+import { useRef } from "react";
+import { useModalAccessibility } from "./ui/useModalAccessibility";
 
 function isValidUrl(value) {
   try {
@@ -18,19 +19,8 @@ function isValidImageSource(value) {
 }
 
 function CourseViewModal({ course, onClose }) {
-  useEffect(() => {
-    function handleKeyDown(event) {
-      if (event.key === "Escape") {
-        onClose();
-      }
-    }
-
-    document.addEventListener("keydown", handleKeyDown);
-
-    return () => {
-      document.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [onClose]);
+  const modalRef = useRef(null);
+  useModalAccessibility(Boolean(course), onClose, modalRef);
 
   if (!course) {
     return null;
@@ -50,10 +40,12 @@ function CourseViewModal({ course, onClose }) {
       }}
     >
       <div
+        ref={modalRef}
         className="course-view-modal"
         role="dialog"
         aria-modal="true"
         aria-labelledby="course-view-title"
+        tabIndex={-1}
       >
         <div className="course-view-header">
           <h2 id="course-view-title">Course Details</h2>

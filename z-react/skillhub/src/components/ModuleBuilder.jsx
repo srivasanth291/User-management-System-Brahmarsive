@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { notify } from "./ui/notify";
+import { isHttpUrl } from "../utils/thumbnail";
 
 function ModuleBuilder({ initialModule, onSave, onBack, onDraftChange }) {
   const [module, setModule] = useState({
@@ -9,17 +11,12 @@ function ModuleBuilder({ initialModule, onSave, onBack, onDraftChange }) {
     ...initialModule,
   });
 
-function handleChange(event) {
-  const { name, value } = event.target;
-
-  const updated = {
-    ...module,
-    [name]: value,
-  };
-
-  setModule(updated);
-  onDraftChange(updated);
-}
+  function handleChange(event) {
+    const { name, value } = event.target;
+    const updated = { ...module, [name]: value };
+    setModule(updated);
+    onDraftChange(updated);
+  }
 
   function handleSubmit(event) {
     event.preventDefault();
@@ -30,11 +27,22 @@ function handleChange(event) {
       !module.videoUrl.trim() ||
       !module.blogText.trim()
     ) {
-      alert("Please fill all module fields.");
+      notify.error("Please fill all module fields.");
       return;
     }
 
-    onSave(module);
+    if (!isHttpUrl(module.videoUrl)) {
+      notify.error("Video URL must start with http:// or https://.");
+      return;
+    }
+
+    onSave({
+      ...module,
+      moduleTitle: module.moduleTitle.trim(),
+      videoTitle: module.videoTitle.trim(),
+      videoUrl: module.videoUrl.trim(),
+      blogText: module.blogText.trim(),
+    });
   }
 
   return (
@@ -43,8 +51,9 @@ function handleChange(event) {
 
       <form className="course-form" onSubmit={handleSubmit}>
         <div className="form-group">
-          <label>Module Title *</label>
+          <label htmlFor="moduleTitleInput">Module Title *</label>
           <input
+            id="moduleTitleInput"
             type="text"
             name="moduleTitle"
             value={module.moduleTitle}
@@ -55,8 +64,9 @@ function handleChange(event) {
         </div>
 
         <div className="form-group">
-          <label>Video Title *</label>
+          <label htmlFor="moduleVideoTitleInput">Video Title *</label>
           <input
+            id="moduleVideoTitleInput"
             type="text"
             name="videoTitle"
             value={module.videoTitle}
@@ -67,8 +77,9 @@ function handleChange(event) {
         </div>
 
         <div className="form-group">
-          <label>Video URL *</label>
+          <label htmlFor="moduleVideoUrlInput">Video URL *</label>
           <input
+            id="moduleVideoUrlInput"
             type="url"
             name="videoUrl"
             value={module.videoUrl}
@@ -79,8 +90,9 @@ function handleChange(event) {
         </div>
 
         <div className="form-group">
-          <label>Explanation *</label>
+          <label htmlFor="moduleBlogTextInput">Explanation *</label>
           <textarea
+            id="moduleBlogTextInput"
             name="blogText"
             value={module.blogText}
             onChange={handleChange}

@@ -3,31 +3,44 @@ import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/useAuth";
 import { useUsers } from "../context/useUsers";
 import { useAppDispatch, useAppSelector } from "../store/hooks";
-import { updateCourse } from "../store/slices/coursesSlice";
+import { fetchCourses, updateCourse } from "../store/slices/coursesSlice";
 import CourseViewModal from "../components/CourseViewModal";
 import CourseEditModal from "../components/CourseEditModal";
+import {
+  getCourseDraftKey,
+  hasDraftContent,
+  readCourseDraft,
+} from "../utils/courseDraft";
+import { hasPermission } from "../utils/permissions";
+import { notify } from "../components/ui/notify";
+import { confirmDialog } from "../components/ui/confirm";
+import { EmptyState, ErrorState, LoadingState } from "../components/ui/DataState";
+import PaginationBar from "../components/ui/PaginationBar";
 import "./AdminCourses.css";
 import "./StaffCourses.css";
 
+const PAGE_SIZE = 12;
+
 function StaffCourses() {
   const navigate = useNavigate();
-
   const { currentUser } = useAuth();
   const { users } = useUsers();
-  const courses = useAppSelector((state) => state.courses.items);
+  const { items: courses, loading, error } = useAppSelector((state) => state.courses);
   const dispatch = useAppDispatch();
 
   const [search, setSearch] = useState("");
   const [courseTab, setCourseTab] = useState("All");
+  const [page, setPage] = useState(1);
   const [selectedCourse, setSelectedCourse] = useState(null);
   const [editingCourse, setEditingCourse] = useState(null);
 
   const staffId = String(currentUser?.id ?? "");
-
   const staff = users.find((user) => String(user.id) === staffId);
 
   const isActiveStaff = currentUser?.role === "staff";
-  const canCreate = isActiveStaff && currentUser.permissions?.includes("create_course");
+  const canCreate = isActiveStaff && hasPermission(currentUser, "create_course");
+  const canEdit = isActiveStaff && hasPermission(currentUser, "edit_course");
+  const canPublish = isActiveStaff && hasPermission(currentUser, "publish_course");
 
   function isOwnCourse(course) {
     return isActiveStaff && String(course.createdBy ?? "") === staffId;
@@ -39,39 +52,20 @@ function StaffCourses() {
       String(course.instructorId ?? "") === staffId,
   );
 
-  const draftKey = `skillhub_staff_course_draft_${staffId}`;
-
   let draft = null;
-
   if (canCreate) {
-    try {
-      const saved = localStorage.getItem(draftKey);
-
-      if (saved) {
-        const parsed = JSON.parse(saved);
-
-        const hasContent =
-          Object.values(parsed.courseForm || {}).some(
-            (value) => String(value ?? "").trim() !== "",
-          ) ||
-          (parsed.modules || []).length > 0 ||
-          parsed.moduleData != null ||
-          parsed.quizData != null;
-
-        if (hasContent) {
-          draft = {
-            id: `staff-draft-${staffId}`,
-            title: parsed.courseForm?.title?.trim() || "Untitled Course",
-            category: parsed.courseForm?.category || "Uncategorized",
-            thumbnailUrl: parsed.courseForm?.thumbnailUrl || "",
-            instructor: staff?.name || currentUser?.name,
-            modules: parsed.modules || [],
-            isDraft: true,
-          };
-        }
-      }
-    } catch (error) {
-      console.error("Unable to load draft:", error);
+    const draftKey = getCourseDraftKey("staff", staffId);
+    const parsed = readCourseDraft(draftKey);
+    if (hasDraftContent(parsed)) {
+      draft = {
+        id: `staff-draft-${staffId}`,
+        title: parsed.courseForm?.title?.trim() || "Untitled Course",
+        category: parsed.courseForm?.category || "Uncategorized",
+        thumbnailUrl: parsed.courseForm?.thumbnailUrl || "",
+        instructor: staff?.name || currentUser?.name,
+        modules: parsed.modules || [],
+        isDraft: true,
+      };
     }
   }
 
@@ -85,39 +79,41 @@ function StaffCourses() {
 
   const filteredCourses = allCourses.filter((course) => {
     const createdByMe = isOwnCourse(course);
-
     const matchesTab =
       courseTab === "All" ||
       (courseTab === "Created" && !course.isDraft && createdByMe) ||
       (courseTab === "Assigned" && !course.isDraft && !createdByMe) ||
       (courseTab === "Draft" && course.isDraft);
     const keyword = search.trim().toLowerCase();
-
     const matchesSearch =
       keyword.length < 3 ||
       (course.title || "").toLowerCase().includes(keyword);
-
     return matchesTab && matchesSearch;
   });
 
+  const totalPages = Math.max(1, Math.ceil(filteredCourses.length / PAGE_SIZE));
+  const currentPage = Math.min(page, totalPages);
+  const pagedCourses = filteredCourses.slice(
+    (currentPage - 1) * PAGE_SIZE,
+    currentPage * PAGE_SIZE,
+  );
+
   function handleCreateCourse() {
     if (!canCreate) {
-      alert("You do not have permission to create courses.");
+      notify.error("You do not have permission to create courses.");
       return;
     }
-
     navigate("/staff/courses/create");
   }
 
   async function handleEditCourse(updatedData) {
     if (!editingCourse) return;
-
     const originalCourse = courses.find(
       (course) => String(course.id) === String(editingCourse.id),
     );
 
     if (!originalCourse || !isOwnCourse(originalCourse)) {
-      alert("You can only edit courses created by you.");
+      notify.error("You can only edit courses created by you.");
       setEditingCourse(null);
       return;
     }
@@ -134,22 +130,24 @@ function StaffCourses() {
       }),
     ).unwrap();
     setEditingCourse(null);
-    alert("Course updated successfully!");
+    notify.success("Course updated successfully!");
   }
 
-  async function handleDeleteCourse(course) {
+  async function handleMoveToDraft(course) {
     const originalCourse = courses.find(
       (item) => String(item.id) === String(course.id),
     );
-
     if (!originalCourse || !isOwnCourse(originalCourse)) {
-      alert("You can only manage courses created by you.");
+      notify.error("You can only manage courses created by you.");
       return;
     }
 
-    if (!window.confirm(`Move "${course.title}" to Draft?`)) {
-      return;
-    }
+    const confirmed = await confirmDialog({
+      title: "Move Course to Draft",
+      message: `Move "${course.title}" to Draft?`,
+      confirmLabel: "Move to Draft",
+    });
+    if (!confirmed) return;
 
     try {
       await dispatch(
@@ -158,25 +156,27 @@ function StaffCourses() {
           changes: { status: "draft" },
         }),
       ).unwrap();
-
       setSelectedCourse(null);
       setEditingCourse(null);
       setCourseTab("Draft");
-
-      alert("Course moved to Draft successfully!");
-    } catch (error) {
-      alert(error?.message || "Unable to move course to Draft.");
+      notify.success("Course moved to Draft successfully!");
+    } catch (err) {
+      notify.error(err?.message || "Unable to move course to Draft.");
     }
   }
+
   async function handlePublishCourse(course) {
     if (!isOwnCourse(course)) {
-      alert("Only the course creator can publish this course.");
+      notify.error("Only the course creator can publish this course.");
       return;
     }
 
-    if (!window.confirm(`Publish "${course.title}"?`)) {
-      return;
-    }
+    const confirmed = await confirmDialog({
+      title: "Publish Course",
+      message: `Publish "${course.title}"?`,
+      confirmLabel: "Publish",
+    });
+    if (!confirmed) return;
 
     try {
       await dispatch(
@@ -185,30 +185,32 @@ function StaffCourses() {
           changes: { status: "published" },
         }),
       ).unwrap();
-
       setCourseTab("Created");
-      alert("Course published successfully!");
-    } catch (error) {
-      alert(error?.message || "Unable to publish course.");
+      notify.success("Course published successfully!");
+    } catch (err) {
+      notify.error(err?.message || "Unable to publish course.");
     }
   }
 
   const editInstructor = editingCourse
-    ? users.find(
-        (user) => String(user.id) === String(editingCourse.instructorId),
-      )
+    ? users.find((user) => String(user.id) === String(editingCourse.instructorId))
     : null;
 
   return (
     <div className="staff-courses-page admin-courses">
       <div className="courses-toolbar">
-        <div className="course-status-tabs">
+        <div className="course-status-tabs" role="tablist" aria-label="Course view">
           {["All", "Created", "Assigned", "Draft"].map((tab) => (
             <button
               key={tab}
               type="button"
+              role="tab"
+              aria-selected={courseTab === tab}
               className={courseTab === tab ? "active" : ""}
-              onClick={() => setCourseTab(tab)}
+              onClick={() => {
+                setCourseTab(tab);
+                setPage(1);
+              }}
             >
               {tab}
             </button>
@@ -225,93 +227,90 @@ function StaffCourses() {
       <div className="courses-filters">
         <input
           type="search"
+          aria-label="Search courses"
           placeholder="Search courses..."
           value={search}
-          onChange={(event) => setSearch(event.target.value)}
+          onChange={(event) => {
+            setSearch(event.target.value);
+            setPage(1);
+          }}
         />
       </div>
 
       {search.trim().length > 0 && search.trim().length < 3 && (
-        <p className="courses-search-hint">
-          Enter at least 3 characters to search.
-        </p>
+        <p className="courses-search-hint">Enter at least 3 characters to search.</p>
       )}
 
-      {filteredCourses.length > 0 ? (
-        <div className="courses-grid">
-          {filteredCourses.map((course) => (
-            <div className="course-item" key={course.id}>
-              {course.thumbnailUrl ? (
-                <img src={course.thumbnailUrl} alt={course.title} />
-              ) : (
-                <div className="course-image-placeholder">📚</div>
-              )}
-
-              <div className="course-details">
-                {course.isDraft && (
-                  <span className="course-draft-badge">Draft</span>
+      {loading && courses.length === 0 ? (
+        <LoadingState label="Loading courses..." />
+      ) : error && courses.length === 0 ? (
+        <ErrorState message={error} onRetry={() => dispatch(fetchCourses())} />
+      ) : pagedCourses.length > 0 ? (
+        <>
+          <div className="courses-grid">
+            {pagedCourses.map((course) => (
+              <div className="course-item" key={course.id}>
+                {course.thumbnailUrl ? (
+                  <img src={course.thumbnailUrl} alt={course.title} />
+                ) : (
+                  <div className="course-image-placeholder">📚</div>
                 )}
 
-                <h3>{course.title}</h3>
+                <div className="course-details">
+                  {course.isDraft && <span className="course-draft-badge">Draft</span>}
 
-                <p>{course.category}</p>
+                  <h3>{course.title}</h3>
+                  <p>{course.category}</p>
 
-                <span>
-                  Instructor:{" "}
-                  {users.find(
-                    (user) => String(user.id) === String(course.instructorId),
-                  )?.name ||
-                    course.instructor ||
-                    "Not assigned"}
-                </span>
+                  <span>
+                    Instructor:{" "}
+                    {users.find((user) => String(user.id) === String(course.instructorId))
+                      ?.name ||
+                      course.instructor ||
+                      "Not assigned"}
+                  </span>
 
-                <p>Modules: {course.modules?.length || 0}</p>
-                {course.isDraft ? (
-                  <div className="course-card-actions">
-                    {String(course.id).startsWith("staff-draft-") ? (
-                      <button type="button" onClick={handleCreateCourse}>
-                        Resume Editing
-                      </button>
-                    ) : (
-                      <>
-                        <button
-                          type="button"
-                          onClick={() => setSelectedCourse(course)}
-                        >
-                          View
+                  <p>Modules: {course.modules?.length || 0}</p>
+
+                  {course.isDraft ? (
+                    <div className="course-card-actions">
+                      {String(course.id).startsWith("staff-draft-") ? (
+                        <button type="button" onClick={handleCreateCourse}>
+                          Resume Editing
                         </button>
+                      ) : (
+                        <>
+                          <button type="button" onClick={() => setSelectedCourse(course)}>
+                            View
+                          </button>
 
-                        {isOwnCourse(course) && (
-                          <>
+                          {isOwnCourse(course) && canEdit && (
                             <button
                               type="button"
                               onClick={() => setEditingCourse(course)}
                             >
                               Edit Course
                             </button>
+                          )}
 
+                          {isOwnCourse(course) && canPublish && (
                             <button
                               type="button"
                               onClick={() => handlePublishCourse(course)}
                             >
                               Publish
                             </button>
-                          </>
-                        )}
-                      </>
-                    )}
-                  </div>
-                ) : (
-                  <div className="course-card-actions">
-                    <button
-                      type="button"
-                      onClick={() => setSelectedCourse(course)}
-                    >
-                      View
-                    </button>
+                          )}
+                        </>
+                      )}
+                    </div>
+                  ) : (
+                    <div className="course-card-actions">
+                      <button type="button" onClick={() => setSelectedCourse(course)}>
+                        View
+                      </button>
 
-                    {isOwnCourse(course) && (
-                      <>
+                      {isOwnCourse(course) && canEdit && (
                         <button
                           type="button"
                           className="staff-edit-course-btn"
@@ -319,28 +318,37 @@ function StaffCourses() {
                         >
                           Edit
                         </button>
+                      )}
 
+                      {isOwnCourse(course) && canPublish && (
                         <button
                           type="button"
                           className="delete-course-btn"
-                          onClick={() => handleDeleteCourse(course)}
+                          onClick={() => handleMoveToDraft(course)}
                         >
                           Move to Draft
                         </button>
-                      </>
-                    )}
-                  </div>
-                )}
+                      )}
+                    </div>
+                  )}
+                </div>
               </div>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+
+          <PaginationBar
+            page={currentPage}
+            totalPages={totalPages}
+            totalItems={filteredCourses.length}
+            onPageChange={setPage}
+            label="Staff course list pagination"
+          />
+        </>
       ) : (
-        <div className="courses-empty">
-          {courseTab === "Draft"
-            ? "No draft courses available."
-            : "No matching courses found."}
-        </div>
+        <EmptyState
+          title={courseTab === "Draft" ? "No draft courses available" : "No matching courses found"}
+          description="Try clearing your search or create a course if you have permission."
+        />
       )}
 
       {selectedCourse && (
@@ -350,10 +358,11 @@ function StaffCourses() {
         />
       )}
 
-      {editingCourse && isOwnCourse(editingCourse) && (
+      {editingCourse && isOwnCourse(editingCourse) && canEdit && (
         <CourseEditModal
           course={editingCourse}
           staffUsers={editInstructor ? [editInstructor] : []}
+          canChangeInstructor={false}
           onSave={handleEditCourse}
           onClose={() => setEditingCourse(null)}
         />

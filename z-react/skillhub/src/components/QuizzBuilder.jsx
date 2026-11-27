@@ -1,12 +1,9 @@
 import { useState } from "react";
+import { notify } from "./ui/notify";
 
 const emptyQuestion = () => ({
   question: "",
-  options: {
-    A: "",
-    B: "",
-    C: "",
-  },
+  options: { A: "", B: "", C: "" },
   correct: "",
 });
 
@@ -15,44 +12,31 @@ function QuizBuilder({ initialQuizzes, onSave, onBack, onDraftChange }) {
     () => initialQuizzes || [emptyQuestion(), emptyQuestion(), emptyQuestion()],
   );
 
-function handleQuestionChange(index, value) {
-  const updated = quizzes.map((quiz, i) =>
-    i === index
-      ? { ...quiz, question: value }
-      : quiz
-  );
+  function handleQuestionChange(index, value) {
+    const updated = quizzes.map((quiz, i) =>
+      i === index ? { ...quiz, question: value } : quiz,
+    );
+    setQuizzes(updated);
+    onDraftChange(updated);
+  }
 
-  setQuizzes(updated);
-  onDraftChange(updated);
-}
+  function handleOptionChange(index, option, value) {
+    const updated = quizzes.map((quiz, i) =>
+      i === index
+        ? { ...quiz, options: { ...quiz.options, [option]: value } }
+        : quiz,
+    );
+    setQuizzes(updated);
+    onDraftChange(updated);
+  }
 
-function handleOptionChange(index, option, value) {
-  const updated = quizzes.map((quiz, i) =>
-    i === index
-      ? {
-          ...quiz,
-          options: {
-            ...quiz.options,
-            [option]: value,
-          },
-        }
-      : quiz
-  );
-
-  setQuizzes(updated);
-  onDraftChange(updated);
-}
-
-function handleCorrectChange(index, value) {
-  const updated = quizzes.map((quiz, i) =>
-    i === index
-      ? { ...quiz, correct: value }
-      : quiz
-  );
-
-  setQuizzes(updated);
-  onDraftChange(updated);
-}
+  function handleCorrectChange(index, value) {
+    const updated = quizzes.map((quiz, i) =>
+      i === index ? { ...quiz, correct: value } : quiz,
+    );
+    setQuizzes(updated);
+    onDraftChange(updated);
+  }
 
   function handleSubmit(event) {
     event.preventDefault();
@@ -67,7 +51,7 @@ function handleCorrectChange(index, value) {
     );
 
     if (!isValid) {
-      alert("Please complete all three quiz questions.");
+      notify.error("Please complete all three quiz questions.");
       return;
     }
 
@@ -85,8 +69,9 @@ function handleCorrectChange(index, value) {
             <h3>Question {index + 1}</h3>
 
             <div className="form-group">
-              <label>Question *</label>
+              <label htmlFor={`quiz-question-${index}`}>Question *</label>
               <input
+                id={`quiz-question-${index}`}
                 type="text"
                 value={quiz.question}
                 onChange={(event) =>
@@ -99,8 +84,11 @@ function handleCorrectChange(index, value) {
 
             {["A", "B", "C"].map((option) => (
               <div className="form-group" key={option}>
-                <label>Option {option} *</label>
+                <label htmlFor={`quiz-${index}-option-${option}`}>
+                  Option {option} *
+                </label>
                 <input
+                  id={`quiz-${index}-option-${option}`}
                   type="text"
                   value={quiz.options[option]}
                   onChange={(event) =>
@@ -112,13 +100,14 @@ function handleCorrectChange(index, value) {
               </div>
             ))}
 
-            <div className="correct-answer">
-              <label>Correct Answer *</label>
+            <fieldset className="correct-answer">
+              <legend>Correct Answer *</legend>
 
               <div className="answer-options">
                 {["A", "B", "C"].map((option) => (
-                  <label key={option}>
+                  <label key={option} htmlFor={`quiz-${index}-correct-${option}`}>
                     <input
+                      id={`quiz-${index}-correct-${option}`}
                       type="radio"
                       name={`correct-${index}`}
                       value={option}
@@ -130,7 +119,7 @@ function handleCorrectChange(index, value) {
                   </label>
                 ))}
               </div>
-            </div>
+            </fieldset>
           </div>
         ))}
 
