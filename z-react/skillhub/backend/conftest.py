@@ -92,6 +92,8 @@ def _start_isolated_postgres() -> str:
 # Configure the isolated cluster before application imports create the engine.
 os.environ["DATABASE_URL"] = _start_isolated_postgres()
 os.environ["JWT_SECRET_KEY"] = secrets.token_hex(32)
+for _smtp_var in ("SMTP_HOST", "SMTP_USER", "SMTP_PASSWORD", "MAIL_FROM"):
+    os.environ[_smtp_var] = ""
 
 
 def pytest_sessionstart(session):

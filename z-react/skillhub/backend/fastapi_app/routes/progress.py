@@ -3,7 +3,7 @@ import logging
 import os
 import smtplib
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
 from pydantic import BaseModel, Field
 from sqlalchemy import select, func
 from sqlalchemy.exc import IntegrityError
@@ -131,6 +131,23 @@ def ensure_module_unlocked(db: Session, student_id: int, module: Module):
         raise HTTPException(409, "Complete previous modules before continuing")
 
 
+def _deliver_assignment_email(
+    recipient: str,
+    student_name: str,
+    course_title: str,
+    course_url: str,
+) -> None:
+    try:
+        send_course_assignment_email(
+            recipient,
+            student_name,
+            course_title,
+            course_url,
+        )
+    except (KeyError, OSError, smtplib.SMTPException) as exc:
+        logger.warning("Course assignment email failed for %s: %s", recipient, exc)
+
+
 @router.post(
     "/courses/{course_id}/enrollments",
     status_code=201
@@ -138,6 +155,7 @@ def ensure_module_unlocked(db: Session, student_id: int, module: Module):
 def enroll_student(
     course_id: int,
     data: EnrollmentInput,
+    background_tasks: BackgroundTasks,
     db: Session = Depends(get_db),
     user: User = Depends(
         require_roles("admin", "staff")
@@ -193,18 +211,20 @@ def enroll_student(
     db.refresh(enrollment)
 
     prefs = {**DEFAULT_USER_PREFERENCES, **(student.preferences or {})}
-    if prefs.get("emailNotifications") and prefs.get("courseNotifications"):
+    if (
+        prefs.get("emailNotifications")
+        and prefs.get("courseNotifications")
+        and os.getenv("SMTP_HOST")
+    ):
         frontend_url = os.environ.get("FRONTEND_URL", "http://localhost:5173").rstrip("/")
         course_url = f"{frontend_url}/student/courses/{course.id}"
-        try:
-            send_course_assignment_email(
-                student.email,
-                student.name,
-                course.title,
-                course_url,
-            )
-        except (KeyError, OSError, smtplib.SMTPException) as exc:
-            logger.warning("Course assignment email failed for %s: %s", student.email, exc)
+        background_tasks.add_task(
+            _deliver_assignment_email,
+            student.email,
+            student.name,
+            course.title,
+            course_url,
+        )
 
     return {
         "message": "Student enrolled successfully",

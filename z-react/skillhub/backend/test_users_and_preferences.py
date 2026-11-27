@@ -114,6 +114,7 @@ def test_preferences_and_assignment_email_respects_toggle(monkeypatch):
     ).json()["course"]
 
     sent_to = []
+    monkeypatch.setenv("SMTP_HOST", "mail.example.org")
     monkeypatch.setattr(progress, "send_course_assignment_email", lambda recipient, *_: sent_to.append(recipient))
 
     assert api.post(f"/api/courses/{course['id']}/enrollments", headers=admin_headers, json={"studentId": s1_id}).status_code == 201
