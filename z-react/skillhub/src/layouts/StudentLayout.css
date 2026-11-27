@@ -1,6 +1,7 @@
 
 .student-layout {
   min-height: 100vh;
+  overflow-x: clip;
   background: #e7e7ef;
   color: #111827;
   font-family: Arial, sans-serif;
@@ -103,9 +104,10 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 20px;
+  flex-wrap: wrap;
+  gap: 12px 20px;
   min-height: 85px;
-  padding: 0 30px;
+  padding: 12px 30px;
   background: #e7e7ef;
   border-bottom: 1px solid #d5d5df;
 }
@@ -191,6 +193,7 @@
   .student-main,
   .student-main.expanded {
     margin-left: 0;
+    transition: none;
   }
 
   .student-sidebar.collapsed {

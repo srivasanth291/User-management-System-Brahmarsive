@@ -13,7 +13,9 @@ function StudentLayout() {
   const { currentUser, logout } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [sidebarOpen, setSidebarOpen] = useState(() =>
+    typeof window === "undefined" ? true : window.innerWidth > 768,
+  );
 
   const menuItems = [
     { path: "/student/dashboard", icon: "🏠", label: "Dashboard" },
