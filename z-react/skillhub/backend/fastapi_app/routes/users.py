@@ -8,7 +8,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from shared.database import get_db
-from shared.models.user import User, UserRole
+from shared.models.user import DEFAULT_USER_PREFERENCES, User, UserRole
 from shared.security import hash_password, verify_password
 from fastapi_app.dependencies import (
     get_current_user,
@@ -30,7 +30,18 @@ class UserUpdate(BaseModel):
     )
     email: EmailStr | None = None
     phone: str | None = Field(default=None, max_length=20, pattern=r"^[0-9+ ()-]*$")
+    role: Literal["staff", "student"] | None = None
     isActive: bool | None = None
+
+
+class PreferencesUpdate(BaseModel):
+    emailNotifications: bool | None = None
+    courseNotifications: bool | None = None
+    studentNotifications: bool | None = None
+
+
+def serialize_preferences(user: User) -> dict[str, bool]:
+    return {**DEFAULT_USER_PREFERENCES, **(user.preferences or {})}
 
 class StaffPermissionUpdate(BaseModel):
     permissions: list[str] = Field(default_factory=list)
@@ -112,6 +123,29 @@ def my_profile(
     current_user: User = Depends(get_current_user)
 ):
     return {"user": serialize_user(current_user)}
+
+
+@router.get("/me/preferences")
+def get_my_preferences(
+    current_user: User = Depends(get_current_user),
+):
+    return {"preferences": serialize_preferences(current_user)}
+
+
+@router.put("/me/preferences")
+def update_my_preferences(
+    data: PreferencesUpdate,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    updated = serialize_preferences(current_user)
+    for key, value in data.model_dump(exclude_unset=True).items():
+        if value is not None:
+            updated[key] = value
+    current_user.preferences = updated
+    db.commit()
+    db.refresh(current_user)
+    return {"message": "Preferences updated", "preferences": serialize_preferences(current_user)}
 
 
 @router.post("/me/change-password")
@@ -208,7 +242,11 @@ def update_user(
     db: Session = Depends(get_db),
     actor: User = Depends(get_current_user)
 ):
-    if actor.role != UserRole.ADMIN and (actor.id != user_id or "isActive" in data.model_fields_set):
+    if actor.role != UserRole.ADMIN and (
+        actor.id != user_id
+        or "isActive" in data.model_fields_set
+        or "role" in data.model_fields_set
+    ):
         raise HTTPException(403, "Permission denied")
 
     target = db.get(User, user_id)
@@ -217,6 +255,18 @@ def update_user(
         raise HTTPException(404, "User not found")
 
     changes = data.model_dump(exclude_unset=True)
+
+    if "role" in changes:
+        if changes["role"] is None:
+            raise HTTPException(422, "Role cannot be null")
+        new_role = UserRole(changes["role"])
+        if target.id == actor.id and new_role != target.role:
+            raise HTTPException(400, "Cannot change your own role")
+        if target.role == UserRole.ADMIN:
+            raise HTTPException(400, "Cannot change administrator role")
+        target.role = new_role
+        if new_role != UserRole.STAFF:
+            target.permissions = []
 
     if "phone" in changes:
         target.phone = changes["phone"]

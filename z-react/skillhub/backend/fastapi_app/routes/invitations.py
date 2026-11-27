@@ -18,7 +18,7 @@ from shared.models.user import User, UserRole
 from shared.models.invitation import Invitation
 from shared.security import hash_password
 from shared.email_service import send_invitation_email
-from fastapi_app.dependencies import check_permission, require_roles
+from fastapi_app.dependencies import check_permission, require_roles, STAFF_PERMISSIONS
 
 
 router = APIRouter(
@@ -30,6 +30,7 @@ router = APIRouter(
 class InviteInput(BaseModel):
     email: EmailStr
     role: UserRole
+    permissions: list[str] = Field(default_factory=list)
 
 
 class RegistrationInput(BaseModel):
@@ -91,6 +92,16 @@ def invite_user(
         )
 
     check_permission(current_user, "add_student")
+
+    requested_permissions = data.permissions
+    if data.role != UserRole.STAFF and requested_permissions:
+        raise HTTPException(422, "Permissions can only be assigned to staff invitations")
+    if len(requested_permissions) != len(set(requested_permissions)):
+        raise HTTPException(422, "Duplicate permissions are not allowed")
+    invalid_permissions = set(requested_permissions) - STAFF_PERMISSIONS
+    if invalid_permissions:
+        raise HTTPException(422, f"Invalid permissions: {', '.join(sorted(invalid_permissions))}")
+
     email = str(data.email).strip().lower()
 
     existing = db.scalar(
@@ -123,6 +134,7 @@ def invite_user(
     invitation = Invitation(
         email=email,
         role=data.role.value,
+        permissions=sorted(requested_permissions),
         token_hash=hash_token(token),
         invited_by=current_user.id,
         expires_at=now + timedelta(hours=24)
@@ -206,6 +218,7 @@ def register_invited_user(
         email=invitation.email,
         password_hash=hash_password(data.password),
         role=UserRole(invitation.role),
+        permissions=list(invitation.permissions or []),
         is_active=True
     )
 
@@ -258,6 +271,7 @@ def list_invitations(
                 "id": invite.id,
                 "email": invite.email,
                 "role": invite.role,
+                "permissions": invite.permissions or [],
                 "status": (
                     "accepted" if invite.used_at
                     else "revoked" if invite.revoked_at

@@ -2,6 +2,7 @@ from datetime import datetime
 from sqlalchemy import (
     Integer, String, DateTime, ForeignKey, func
 )
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 from shared.database import Base
 
@@ -18,6 +19,13 @@ class Invitation(Base):
 
     role: Mapped[str] = mapped_column(
         String(20), nullable=False
+    )
+
+    permissions: Mapped[list[str]] = mapped_column(
+        JSONB,
+        nullable=False,
+        default=list,
+        server_default="[]"
     )
 
     token_hash: Mapped[str] = mapped_column(

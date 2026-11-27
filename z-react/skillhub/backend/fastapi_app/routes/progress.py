@@ -1,4 +1,8 @@
 
+import logging
+import os
+import smtplib
+
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 from sqlalchemy import select, func
@@ -7,7 +11,8 @@ from sqlalchemy.orm import Session
 
 from shared.constants import QUIZ_PASS_MARK
 from shared.database import get_db
-from shared.models.user import User
+from shared.email_service import send_course_assignment_email
+from shared.models.user import DEFAULT_USER_PREFERENCES, User
 from shared.models.course import Course
 from shared.models.learning import (
     Module, QuizQuestion, QuizOption
@@ -21,6 +26,8 @@ from fastapi_app.dependencies import (
     check_permission,
     has_permission,
 )
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(
     prefix="/api",
@@ -184,6 +191,20 @@ def enroll_student(
         )
 
     db.refresh(enrollment)
+
+    prefs = {**DEFAULT_USER_PREFERENCES, **(student.preferences or {})}
+    if prefs.get("emailNotifications") and prefs.get("courseNotifications"):
+        frontend_url = os.environ.get("FRONTEND_URL", "http://localhost:5173").rstrip("/")
+        course_url = f"{frontend_url}/student/courses/{course.id}"
+        try:
+            send_course_assignment_email(
+                student.email,
+                student.name,
+                course.title,
+                course_url,
+            )
+        except (KeyError, OSError, smtplib.SMTPException) as exc:
+            logger.warning("Course assignment email failed for %s: %s", student.email, exc)
 
     return {
         "message": "Student enrolled successfully",

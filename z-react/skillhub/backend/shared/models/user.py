@@ -20,6 +20,13 @@ class UserRole(str, enum.Enum):
     STUDENT = "student"
 
 
+DEFAULT_USER_PREFERENCES = {
+    "emailNotifications": True,
+    "courseNotifications": True,
+    "studentNotifications": True,
+}
+
+
 class User(Base):
     __tablename__ = "users"
 
@@ -70,6 +77,13 @@ class User(Base):
         nullable=False,
         default=list,
         server_default="[]"
+    )
+
+    preferences: Mapped[dict[str, bool]] = mapped_column(
+        JSONB,
+        nullable=False,
+        default=lambda: dict(DEFAULT_USER_PREFERENCES),
+        server_default='{"emailNotifications": true, "courseNotifications": true, "studentNotifications": true}'
     )
 
     created_at: Mapped[datetime] = mapped_column(
