@@ -123,14 +123,14 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  width: 42px;
-  height: 42px;
+  width: 44px;
+  height: 44px;
   padding: 0;
   border: none;
   border-radius: 8px;
   background: transparent;
-  color: #555555;
-  font-size: 28px;
+  color: #1e293b;
+  font-size: 26px;
   cursor: pointer;
 }
 
@@ -151,17 +151,19 @@
 }
 
 .student-profile-btn {
+  min-height: 44px;
   padding: 10px 18px;
   border: none;
   border-radius: 8px;
-  background: #457ef8;
+  background: #1d4ed8;
   color: #ffffff;
   font-size: 14px;
+  font-weight: 600;
   cursor: pointer;
 }
 
 .student-profile-btn:hover {
-  background: #316be5;
+  background: #1e40af;
 }
 
 .student-page-content {

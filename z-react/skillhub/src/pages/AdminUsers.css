@@ -180,12 +180,14 @@
 
 .users-table-actions button {
   position: static;
+  min-height: 44px;
   background: #f8fafc;
   border: 1px solid #cbd5e1;
   color: #1e293b;
-  padding: 6px 9px;
-  border-radius: 5px;
-  font-size: 12px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
   cursor: pointer;
 }
 

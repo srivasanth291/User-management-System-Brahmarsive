@@ -29,7 +29,7 @@
 }
 
 .admin-preferences-card p {
-  color: #64748b;
+  color: #475569;
   font-size: 13px;
   line-height: 1.5;
 }
@@ -106,23 +106,32 @@
 
 .admin-pref-actions button {
   position: static;
+  min-height: 44px;
   border: none;
   background: #002e83;
   color: white;
   border-radius: 8px;
   padding: 11px 18px;
   font-size: 14px;
+  font-weight: 600;
   cursor: pointer;
 }
 
 .admin-pref-actions .admin-pref-cancel {
   background: #e2e8f0;
-  color: #334155;
+  color: #1e293b;
 }
 
 .admin-pref-message {
   color: #15803d !important;
   font-size: 13px;
+  font-weight: 600;
+}
+
+.admin-pref-error {
+  color: #b91c1c !important;
+  font-size: 13px;
+  font-weight: 600;
 }
 
 /* SETTINGS */
@@ -209,7 +218,7 @@
 }
 
 .admin-settings-note {
-  color: #64748b;
+  color: #475569;
   font-size: 13px;
 }
 
@@ -218,6 +227,7 @@
 html[data-skillhub-theme="dark"] body,
 html[data-skillhub-theme="dark"] .top-header {
   background: #111827;
+  color: #f8fafc;
 }
 
 html[data-skillhub-theme="dark"] .top-header {
@@ -226,12 +236,34 @@ html[data-skillhub-theme="dark"] .top-header {
 
 html[data-skillhub-theme="dark"] .top-header h1,
 html[data-skillhub-theme="dark"] .welcome-section h2,
-html[data-skillhub-theme="dark"] .recent-courses-header h2 {
+html[data-skillhub-theme="dark"] .recent-courses-header h2,
+html[data-skillhub-theme="dark"] .courses-toolbar h2,
+html[data-skillhub-theme="dark"] .mapping-header h2,
+html[data-skillhub-theme="dark"] .staff-students-header h2,
+html[data-skillhub-theme="dark"] .module-builder h2,
+html[data-skillhub-theme="dark"] .quiz-builder h2,
+html[data-skillhub-theme="dark"] .module-summary h2 {
   color: #f8fafc;
 }
 
+html[data-skillhub-theme="dark"] .welcome-section p,
+html[data-skillhub-theme="dark"] .mapping-header p,
+html[data-skillhub-theme="dark"] .staff-students-header p,
+html[data-skillhub-theme="dark"] .admin-preferences-card p,
+html[data-skillhub-theme="dark"] .admin-settings-note,
+html[data-skillhub-theme="dark"] .course-details p,
+html[data-skillhub-theme="dark"] .course-details span,
+html[data-skillhub-theme="dark"] .recent-course-info p,
+html[data-skillhub-theme="dark"] .recent-course-info span,
+html[data-skillhub-theme="dark"] .student-player-header p,
+html[data-skillhub-theme="dark"] .student-lesson-subtitle {
+  color: #cbd5e1;
+}
+
 html[data-skillhub-theme="dark"] .hamburger,
-html[data-skillhub-theme="dark"] .profile-btn {
+html[data-skillhub-theme="dark"] .notification-btn,
+html[data-skillhub-theme="dark"] .profile-btn,
+html[data-skillhub-theme="dark"] .staff-menu-toggle {
   color: #e2e8f0;
 }
 
@@ -240,8 +272,39 @@ html[data-skillhub-theme="dark"] .users-list-panel,
 html[data-skillhub-theme="dark"] .course-item,
 html[data-skillhub-theme="dark"] .recent-course-card,
 html[data-skillhub-theme="dark"] .course-form,
-html[data-skillhub-theme="dark"] .saved-module-card {
+html[data-skillhub-theme="dark"] .saved-module-card,
+html[data-skillhub-theme="dark"] .mapping-form-card,
+html[data-skillhub-theme="dark"] .mapping-list-card,
+html[data-skillhub-theme="dark"] .staff-students-panel,
+html[data-skillhub-theme="dark"] .staff-students-summary > div,
+html[data-skillhub-theme="dark"] .courses-empty,
+html[data-skillhub-theme="dark"] .users-form-modal,
+html[data-skillhub-theme="dark"] .staff-student-modal,
+html[data-skillhub-theme="dark"] .course-edit-modal,
+html[data-skillhub-theme="dark"] .course-edit-header,
+html[data-skillhub-theme="dark"] .course-edit-footer,
+html[data-skillhub-theme="dark"] .course-view-modal,
+html[data-skillhub-theme="dark"] .course-view-header,
+html[data-skillhub-theme="dark"] .course-view-footer,
+html[data-skillhub-theme="dark"] .student-player-header,
+html[data-skillhub-theme="dark"] .student-player-layout,
+html[data-skillhub-theme="dark"] .student-player-empty,
+html[data-skillhub-theme="dark"] .staff-action-card,
+html[data-skillhub-theme="dark"] .login {
   background: #1e293b;
+  border-color: #334155;
+  color: #f8fafc;
+}
+
+html[data-skillhub-theme="dark"] .quiz-question,
+html[data-skillhub-theme="dark"] .course-edit-module,
+html[data-skillhub-theme="dark"] .course-edit-quiz,
+html[data-skillhub-theme="dark"] .course-view-details,
+html[data-skillhub-theme="dark"] .course-view-quiz,
+html[data-skillhub-theme="dark"] .student-module-sidebar,
+html[data-skillhub-theme="dark"] .student-quiz-question,
+html[data-skillhub-theme="dark"] .staff-empty-state {
+  background: #162032;
   border-color: #334155;
   color: #f8fafc;
 }
@@ -251,12 +314,51 @@ html[data-skillhub-theme="dark"] .admin-preferences-card h3,
 html[data-skillhub-theme="dark"] .admin-pref-field label,
 html[data-skillhub-theme="dark"] .recent-course-info h3,
 html[data-skillhub-theme="dark"] .course-details h3,
-html[data-skillhub-theme="dark"] .users-list-panel h2 {
+html[data-skillhub-theme="dark"] .users-list-panel h2,
+html[data-skillhub-theme="dark"] .mapping-form-card h3,
+html[data-skillhub-theme="dark"] .mapping-list-header h3,
+html[data-skillhub-theme="dark"] .mapping-field label,
+html[data-skillhub-theme="dark"] .staff-students-summary h3,
+html[data-skillhub-theme="dark"] .staff-students-filters h3,
+html[data-skillhub-theme="dark"] .staff-student-field label,
+html[data-skillhub-theme="dark"] .form-group label,
+html[data-skillhub-theme="dark"] .users-form-modal form > label,
+html[data-skillhub-theme="dark"] .users-staff-permissions legend,
+html[data-skillhub-theme="dark"] .users-staff-permissions label,
+html[data-skillhub-theme="dark"] .users-form-heading h2,
+html[data-skillhub-theme="dark"] .course-edit-header h2,
+html[data-skillhub-theme="dark"] .course-edit-content h3,
+html[data-skillhub-theme="dark"] .course-edit-module-title h4,
+html[data-skillhub-theme="dark"] .course-view-header h2,
+html[data-skillhub-theme="dark"] .course-view-name,
+html[data-skillhub-theme="dark"] .course-view-description h3,
+html[data-skillhub-theme="dark"] .course-view-modules > h3,
+html[data-skillhub-theme="dark"] .course-view-module > h4,
+html[data-skillhub-theme="dark"] .course-view-quiz h5,
+html[data-skillhub-theme="dark"] .student-player-header h2,
+html[data-skillhub-theme="dark"] .student-lesson-content h2,
+html[data-skillhub-theme="dark"] .student-module-sidebar h3,
+html[data-skillhub-theme="dark"] .student-quiz-question h4,
+html[data-skillhub-theme="dark"] .quiz-question h3,
+html[data-skillhub-theme="dark"] .correct-answer legend,
+html[data-skillhub-theme="dark"] .answer-options label,
+html[data-skillhub-theme="dark"] .login h1 {
   color: #f8fafc;
 }
 
 html[data-skillhub-theme="dark"] .admin-pref-field input,
-html[data-skillhub-theme="dark"] .admin-setting-row select {
+html[data-skillhub-theme="dark"] .admin-setting-row select,
+html[data-skillhub-theme="dark"] .form-group input,
+html[data-skillhub-theme="dark"] .form-group select,
+html[data-skillhub-theme="dark"] .form-group textarea,
+html[data-skillhub-theme="dark"] .mapping-field select,
+html[data-skillhub-theme="dark"] .mapping-filters select,
+html[data-skillhub-theme="dark"] .courses-filters select,
+html[data-skillhub-theme="dark"] .users-list-controls select,
+html[data-skillhub-theme="dark"] .users-form-modal form > label input,
+html[data-skillhub-theme="dark"] .users-form-modal form > label select,
+html[data-skillhub-theme="dark"] .staff-student-field input,
+html[data-skillhub-theme="dark"] .login input {
   background: #334155;
   color: #f8fafc;
   border-color: #475569;
@@ -273,13 +375,48 @@ html[data-skillhub-theme="dark"] .admin-profile-top {
 }
 
 html[data-skillhub-theme="dark"] .users-screenshot-table tbody tr,
-html[data-skillhub-theme="dark"] .users-screenshot-table thead {
+html[data-skillhub-theme="dark"] .users-screenshot-table thead,
+html[data-skillhub-theme="dark"] .mapping-table thead,
+html[data-skillhub-theme="dark"] .mapping-table tbody tr,
+html[data-skillhub-theme="dark"] .staff-students-table thead,
+html[data-skillhub-theme="dark"] .staff-students-table tbody tr {
   background: #263449;
 }
 
+html[data-skillhub-theme="dark"] .users-screenshot-table tbody tr:nth-child(even),
+html[data-skillhub-theme="dark"] .mapping-table tbody tr:nth-child(even),
+html[data-skillhub-theme="dark"] .staff-students-table tbody tr:nth-child(even) {
+  background: #1e293b;
+}
+
 html[data-skillhub-theme="dark"] .users-screenshot-table td,
-html[data-skillhub-theme="dark"] .users-screenshot-table th {
+html[data-skillhub-theme="dark"] .users-screenshot-table th,
+html[data-skillhub-theme="dark"] .mapping-table th,
+html[data-skillhub-theme="dark"] .mapping-table td,
+html[data-skillhub-theme="dark"] .staff-students-table th,
+html[data-skillhub-theme="dark"] .staff-students-table td,
+html[data-skillhub-theme="dark"] .student-module-item,
+html[data-skillhub-theme="dark"] .course-view-description p,
+html[data-skillhub-theme="dark"] .course-view-explanation p,
+html[data-skillhub-theme="dark"] .course-view-quiz p {
   color: #f8fafc;
+}
+
+html[data-skillhub-theme="dark"] .course-status-tabs button {
+  color: #cbd5e1;
+}
+
+html[data-skillhub-theme="dark"] .course-status-tabs button.active {
+  color: #93c5fd;
+  border-bottom-color: #60a5fa;
+}
+
+html[data-skillhub-theme="dark"] .admin-pref-message {
+  color: #86efac !important;
+}
+
+html[data-skillhub-theme="dark"] .admin-pref-error {
+  color: #fca5a5 !important;
 }
 
 /* RESPONSIVE */

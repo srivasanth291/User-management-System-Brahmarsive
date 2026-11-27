@@ -130,51 +130,50 @@
 }
 
 .staff-layout .staff-header {
-  position: fixed;
+  position: sticky;
   top: 0;
-  left: 240px;
-  right: 0;
   z-index: 100;
   display: flex;
-  justify-content: flex-end;
+  justify-content: space-between;
   align-items: center;
-  gap: 20px;
-  width: auto;
-  height: 85px;
-  padding: 28px 25px 0 90px;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  width: 100%;
+  min-height: 76px;
+  padding: 16px 25px 14px 72px;
   background: #e7e7ef;
   border-bottom: 1px solid #d5d5df;
   box-shadow: none;
-  transition: left 0.3s ease;
+  transition: padding-left 0.3s ease;
 }
 
 .staff-layout .staff-main.expanded .staff-header {
-  left: 0;
+  padding-left: 72px;
 }
 
 .staff-layout .staff-menu-toggle {
   position: fixed;
-  top: 28px;
-  left: 260px;
+  top: 16px;
+  left: 256px;
   z-index: 120;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   width: 44px;
-  height: 42px;
+  height: 44px;
   padding: 6px;
   border: 0;
   border-radius: 7px;
   background: transparent;
-  color: #555555;
-  font-size: 28px;
+  color: #1e293b;
+  font-size: 26px;
   line-height: 1;
   cursor: pointer;
   transition: left 0.3s ease;
 }
 
 .staff-layout .staff-main.expanded .staff-menu-toggle {
-  left: 20px;
+  left: 16px;
 }
 
 .staff-layout .staff-menu-toggle:hover,
@@ -208,7 +207,7 @@
 .staff-layout .staff-page-content {
   min-width: 0;
   max-width: 100%;
-  padding: 110px 25px 30px;
+  padding: 24px 25px 30px;
 }
 
 .staff-layout .staff-page-content > * {
@@ -458,22 +457,20 @@
 
   .staff-layout .staff-header,
   .staff-layout .staff-main.expanded .staff-header {
-    left: 0;
-    height: 80px;
-    padding: 20px 16px 0 70px;
+    padding: 14px 16px 12px 64px;
   }
 
   .staff-layout .staff-menu-toggle {
-    left: 230px;
-    top: 23px;
+    left: 228px;
+    top: 14px;
   }
 
   .staff-layout .staff-main.expanded .staff-menu-toggle {
-    left: 16px;
+    left: 14px;
   }
 
   .staff-layout .staff-page-content {
-    padding: 100px 16px 24px;
+    padding: 20px 14px 24px;
   }
 
   .staff-layout .staff-stats,

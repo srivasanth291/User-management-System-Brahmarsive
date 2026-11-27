@@ -262,6 +262,39 @@
   color: #15803d;
 }
 
+.student-module-item.locked {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.student-quiz-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.student-quiz-heading h3 {
+  margin: 0;
+}
+
+.student-best-score {
+  display: inline-block;
+  padding: 6px 12px;
+  border-radius: 20px;
+  background: #fee2e2;
+  color: #991b1b;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.student-best-score.passed {
+  background: #dcfce7;
+  color: #166534;
+}
+
 .student-lesson-navigation button:disabled,
 .student-primary-btn:disabled {
   opacity: 0.45;

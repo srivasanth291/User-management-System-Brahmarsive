@@ -1,93 +1,82 @@
 .sidebar {
-    position: fixed;
-    width: 240px;
-    height: 100vh;
-    top: 0;
-    left: -240px;
-    background: #08005F;
-    color: white;
-    transition: left 0.4s ease;
-    z-index: 100;
-    overflow-y: auto;
-    box-sizing: border-box;
+  position: fixed;
+  width: 240px;
+  height: 100vh;
+  top: 0;
+  left: -240px;
+  background: #08005f;
+  color: #ffffff;
+  transition: left 0.3s ease;
+  z-index: 120;
+  overflow-y: auto;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
 }
 
 .sidebar.open {
-    left: 0;
+  left: 0;
 }
 
 .sidebar h2 {
-    margin-top: 20px;
-    text-align: center;
-    margin-bottom: 35px;
-    color: white;
-}
-
-
-.sidebar a {
-    color: white;
-    text-decoration: none;
-    display: block;
+  margin-top: 20px;
+  text-align: center;
+  margin-bottom: 30px;
+  color: #ffffff;
 }
 
 .sidebar ul {
-    list-style: none;
-    padding: 0;
-    margin: 0;
+  list-style: none;
+  padding: 0;
+  margin: 0;
 }
 
 .sidebar li {
-    padding: 14px;
-    cursor: pointer;
-    transition: background 0.3s;
-}
-
-.sidebar li:hover {
-    background: #84a8db;
-}
-
-
-.sidebar li.active {
-    background: #457ef8;
+  padding: 0;
 }
 
 .sidebar li a {
-    display: block;
-    color: white;
-    text-decoration: none;
+  display: flex;
+  align-items: center;
+  min-height: 46px;
+  padding: 12px 16px;
+  color: #ffffff;
+  text-decoration: none;
+  box-sizing: border-box;
+  transition: background 0.2s ease;
 }
 
-.sidebar li:has(a.active) {
-    background: #457ef8;
+.sidebar li a:hover {
+  background: #241b80;
+}
+
+.sidebar li a.active {
+  background: #1d4ed8;
 }
 
 .hamburger {
   position: fixed;
-  top: 28px;
-  left: 20px;
-  z-index: 101;
+  top: 16px;
+  left: 16px;
+  z-index: 130;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
   background: transparent;
-  color: #555;
+  color: #1e293b;
   border: none;
-  padding: 8px;
-  font-size: 28px;
+  border-radius: 8px;
+  padding: 6px;
+  font-size: 26px;
+  line-height: 1;
   cursor: pointer;
   transition: left 0.3s ease;
 }
 
 .hamburger.open {
-  left: 260px;
-}
-
-.logout {
-    padding: 14px;
-    margin-top: 30px;
-    cursor: pointer;
-    transition: background 0.3s;
-}
-
-.logout:hover {
-    background: #84a8db;
+  left: 252px;
 }
 
 .main-content {
@@ -102,43 +91,46 @@
 }
 
 .page-content {
-  padding-top: 110px;
+  padding-top: 24px;
 }
+
 .sidebar .logout {
-    position: static;
-    margin-top: 120px;
-    display: block;
-    width: 100%;
-    padding:  15px;
-    background: transparent;
-    border: none;
-    color: white;
-    text-align: left;
-    cursor: pointer;
-    font-size: 16px;
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 48px;
+  padding: 14px 16px;
+  background: transparent;
+  border: none;
+  color: #ffffff;
+  text-align: left;
+  cursor: pointer;
+  font-size: 16px;
 }
 
 .sidebar .logout:hover {
-    background: #241b80;
+  background: #241b80;
 }
-/* for mobile */
 
 @media (max-width: 768px) {
+  .sidebar {
+    width: 220px;
+    left: -220px;
+  }
 
-    .sidebar {
-        width: 220px;
-        left: -220px;
-    }
+  .sidebar.open {
+    left: 0;
+    box-shadow: 6px 0 24px rgba(15, 23, 42, 0.35);
+  }
 
-    .sidebar.open {
-        left: 0;
-    }
+  .hamburger.open {
+    left: 228px;
+  }
 
-    .hamburger.open {
-        left: 235px;
-    }
-
-    .main-content {
-        padding: 80px 15px 20px;
-    }
+  .main-content,
+  .main-content.shifted {
+    margin-left: 0;
+    padding: 0 14px 20px;
+  }
 }

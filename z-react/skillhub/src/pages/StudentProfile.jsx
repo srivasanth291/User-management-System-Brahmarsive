@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { useAuth } from "../context/useAuth";
 import { useUsers } from "../context/useUsers";
+import ChangePasswordCard from "../components/ChangePasswordCard";
 import "./AdminPreferences.css";
 
 function StudentProfile() {
@@ -198,6 +199,8 @@ function StudentProfile() {
           </div>
         </form>
       </div>
+
+      <ChangePasswordCard idPrefix="studentProfile" />
     </div>
   );
 }

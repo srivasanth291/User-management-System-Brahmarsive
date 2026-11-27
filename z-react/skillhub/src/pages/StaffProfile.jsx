@@ -2,17 +2,19 @@
 import { useState } from "react";
 import { useAuth } from "../context/useAuth";
 import { useUsers } from "../context/useUsers";
+import ChangePasswordCard from "../components/ChangePasswordCard";
 import "./AdminPreferences.css";
 
 function StaffProfile() {
   const { currentUser, setCurrentUser } = useAuth();
   const { users, updateUser } = useUsers();
 
-  const staff = users.find(
+  const savedStaff = users.find(
     (user) =>
       String(user.id) === String(currentUser?.id) &&
       (user.role || "").toLowerCase() === "staff"
   );
+  const staff = savedStaff || currentUser;
 
   const [editing, setEditing] = useState(false);
   const [message, setMessage] = useState("");
@@ -211,6 +213,8 @@ function StaffProfile() {
           </div>
         </form>
       </div>
+
+      <ChangePasswordCard idPrefix="staffProfile" />
     </div>
   );
 }

@@ -189,12 +189,14 @@
 
 .mapping-unassign-btn {
   position: static;
+  min-height: 44px;
   background: #fee2e2;
-  color: #b91c1c;
+  color: #991b1b;
   border: none;
   border-radius: 6px;
-  padding: 8px 12px;
-  font-size: 12px;
+  padding: 8px 14px;
+  font-size: 13px;
+  font-weight: 600;
   cursor: pointer;
 }
 

@@ -49,12 +49,15 @@ function StudentLayout() {
       >
         <h2>SkillHub</h2>
 
-        <nav>
+        <nav aria-label="Student navigation">
           {menuItems.map((item) => (
             <NavLink
               key={item.path}
               to={item.path}
               end={item.path === "/student/courses" ? false : true}
+              onClick={() => {
+                if (window.innerWidth <= 768) setSidebarOpen(false);
+              }}
               className={({ isActive }) =>
                 isActive
                   ? "student-nav-link active"

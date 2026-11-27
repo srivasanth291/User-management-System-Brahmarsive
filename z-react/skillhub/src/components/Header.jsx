@@ -11,6 +11,7 @@ function Header({ title, actions = [] }) {
       <div className="header-actions">
         {actions.map((action) => (
           <button
+            type="button"
             key={action.label}
             className={action.className || "header-btn"}
             onClick={() => navigate(action.path)}
@@ -19,11 +20,18 @@ function Header({ title, actions = [] }) {
           </button>
         ))}
 
-        <button className="notification-btn" title="Notifications">
+        <button
+          type="button"
+          className="notification-btn"
+          title="Notification settings"
+          aria-label="Notification settings"
+          onClick={() => navigate("/admin/settings")}
+        >
           🔔
         </button>
 
         <button
+          type="button"
           className="profile-btn"
           onClick={() => navigate("/admin/profile")}
         >

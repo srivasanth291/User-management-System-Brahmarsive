@@ -23,37 +23,41 @@
 .courses-toolbar button,
 .admin-courses > button {
   position: static;
-  background: #457ef8;
+  min-height: 44px;
+  background: #1d4ed8;
   color: white;
   border: none;
   padding: 11px 18px;
   border-radius: 8px;
   font-size: 14px;
+  font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
 }
 
 .courses-toolbar button:hover,
 .admin-courses > button:hover {
-  background: #3268dd;
+  background: #1e40af;
 }
 
 .course-status-tabs {
   display: flex;
   align-items: center;
-  gap: 35px;
+  gap: 28px;
+  flex-wrap: wrap;
   margin-bottom: 24px;
   border-bottom: 1px solid #d9dce7;
 }
 
 .course-status-tabs button {
   position: static;
+  min-height: 44px;
   background: transparent;
   border: none;
   border-bottom: 4px solid transparent;
   border-radius: 0;
-  padding: 12px 0;
-  color: #999acb;
+  padding: 10px 0;
+  color: #475569;
   font-size: 16px;
   font-weight: 600;
   cursor: pointer;
@@ -61,8 +65,8 @@
 }
 
 .course-status-tabs button.active {
-  color: #0066c9;
-  border-bottom-color: #3b82f6;
+  color: #002e83;
+  border-bottom-color: #1d4ed8;
 }
 
 .course-status-tabs button:hover {
@@ -262,9 +266,7 @@
 .form-group input:focus,
 .form-group select:focus,
 .form-group textarea:focus {
-  outline: none;
-  border-color: #457ef8;
-  box-shadow: 0 0 0 2px rgba(69, 126, 248, 0.12);
+  border-color: #1d4ed8;
 }
 
 .form-group textarea {
@@ -349,10 +351,13 @@
 }
 
 .correct-answer {
-  margin-bottom: 15px;
+  margin: 0 0 15px;
+  padding: 0;
+  border: none;
 }
 
-.correct-answer > label {
+.correct-answer > label,
+.correct-answer > legend {
   display: block;
   font-size: 14px;
   font-weight: 600;
@@ -825,17 +830,25 @@
 
 .course-card-actions button {
   position: static;
+  min-height: 44px;
   border: none;
   border-radius: 6px;
-  padding: 8px 12px;
+  padding: 8px 14px;
   background: #002e83;
   color: white;
-  font-size: 12px;
+  font-size: 13px;
+  font-weight: 600;
   cursor: pointer;
 }
 
+.course-card-actions .draft-course-btn {
+  background: #475569;
+  color: #ffffff;
+}
+
 .course-card-actions .delete-course-btn {
-  background: #dc2626;
+  background: #b91c1c;
+  color: #ffffff;
 }
 
 .course-edit-overlay {
