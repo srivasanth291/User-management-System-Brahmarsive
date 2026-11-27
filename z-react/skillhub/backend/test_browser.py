@@ -29,15 +29,46 @@ def test_role_dashboards_and_course_player():
     flask = "http://127.0.0.1:15000"
     api = "http://127.0.0.1:18000"
     env = dict(os.environ, FRONTEND_URL=frontend, VITE_AUTH_API_URL=flask, VITE_API_URL=api)
+    npm_bin = shutil.which("npm") or "npm"
     services = [
         ([sys.executable, "-m", "flask", "--app", "flask_app.app", "run", "--port", "15000"], ROOT, flask),
         ([sys.executable, "-m", "uvicorn", "fastapi_app.main:app", "--port", "18000"], ROOT, api),
-        (["npm", "run", "dev", "--", "--host", "127.0.0.1", "--port", "15173", "--strictPort"], ROOT.parent, frontend),
+        ([npm_bin, "run", "dev", "--", "--host", "127.0.0.1", "--port", "15173", "--strictPort"], ROOT.parent, frontend),
     ]
+
+    def stop_process(process: subprocess.Popen):
+        if process.poll() is not None:
+            return
+        if sys.platform == "win32":
+            subprocess.run(
+                ["taskkill", "/PID", str(process.pid), "/T", "/F"],
+                check=False,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+            )
+        else:
+            os.killpg(process.pid, signal.SIGTERM)
+
+    def find_browser() -> str | None:
+        for candidate in (
+            shutil.which("chromium"),
+            shutil.which("chrome"),
+            r"C:\Program Files\Google\Chrome\Application\chrome.exe",
+            r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
+        ):
+            if candidate and Path(candidate).exists():
+                return candidate
+        return None
+
     with ExitStack() as stack:
         for command, cwd, url in services:
-            process = subprocess.Popen(command, cwd=cwd, env=env, start_new_session=True)
-            stack.callback(os.killpg, process.pid, signal.SIGTERM)
+            popen_kwargs = (
+                {"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP}
+                if sys.platform == "win32"
+                else {"start_new_session": True}
+            )
+            process = subprocess.Popen(command, cwd=cwd, env=env, **popen_kwargs)
+            stack.callback(stop_process, process)
             for _ in range(100):
                 if process.poll() is not None:
                     raise RuntimeError(f"Startup failed for {url}")
@@ -50,7 +81,8 @@ def test_role_dashboards_and_course_player():
             else:
                 raise RuntimeError(f"Startup timed out for {url}")
         driver = stack.enter_context(sync_playwright())
-        browser = driver.chromium.launch(executable_path=shutil.which("chromium"))
+        executable = find_browser()
+        browser = driver.chromium.launch(**({"executable_path": executable} if executable else {}))
         stack.callback(browser.close)
 
         def login(role):
