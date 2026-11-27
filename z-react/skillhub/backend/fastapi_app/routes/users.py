@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 
 from shared.database import get_db
 from shared.models.user import User, UserRole
+from shared.security import hash_password, verify_password
 from fastapi_app.dependencies import (
     get_current_user,
     require_roles,
@@ -33,6 +34,11 @@ class UserUpdate(BaseModel):
 
 class StaffPermissionUpdate(BaseModel):
     permissions: list[str] = Field(default_factory=list)
+
+
+class ChangePasswordInput(BaseModel):
+    currentPassword: str = Field(min_length=1, max_length=128)
+    newPassword: str = Field(min_length=8, max_length=128)
 
 def serialize_user(user):
     return {
@@ -106,6 +112,21 @@ def my_profile(
     current_user: User = Depends(get_current_user)
 ):
     return {"user": serialize_user(current_user)}
+
+
+@router.post("/me/change-password")
+def change_my_password(
+    data: ChangePasswordInput,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    if not verify_password(data.currentPassword, current_user.password_hash):
+        raise HTTPException(400, "Current password is incorrect")
+    if data.newPassword == data.currentPassword:
+        raise HTTPException(422, "New password must be different from current password")
+    current_user.password_hash = hash_password(data.newPassword)
+    db.commit()
+    return {"message": "Password updated successfully"}
 
 @router.put("/{user_id}/permissions")
 def update_staff_permissions(

@@ -1,15 +1,69 @@
-from flask import g
-from flask_app.auth_guard import login_required
-from flask import Blueprint, request, jsonify
+from collections import defaultdict, deque
+import threading
+import time
+
+from flask import Blueprint, g, jsonify, request
 from sqlalchemy import select
-from sqlalchemy.exc import IntegrityError
-from shared.security import verify_password, create_access_token
+
+from flask_app.auth_guard import login_required
 from shared.database import SessionLocal
-from shared.models.user import User, UserRole
-from shared.security import hash_password
+from shared.models.user import User
+from shared.security import create_access_token, verify_password
 
 
 auth_bp = Blueprint("auth", __name__)
+
+MAX_FAILED_LOGINS = 5
+MAX_IP_FAILED_LOGINS = 25
+LOGIN_WINDOW_SECONDS = 900
+
+_rate_lock = threading.Lock()
+_account_failures: dict[tuple[str, str], deque[float]] = defaultdict(deque)
+_ip_failures: dict[str, deque[float]] = defaultdict(deque)
+
+
+def reset_login_rate_limits() -> None:
+    with _rate_lock:
+        _account_failures.clear()
+        _ip_failures.clear()
+
+
+def _prune(bucket: deque[float], cutoff: float) -> None:
+    while bucket and bucket[0] < cutoff:
+        bucket.popleft()
+
+
+def _is_rate_limited(client_ip: str, email: str, now: float) -> bool:
+    cutoff = now - LOGIN_WINDOW_SECONDS
+    with _rate_lock:
+        account_bucket = _account_failures[(client_ip, email)]
+        ip_bucket = _ip_failures[client_ip]
+        _prune(account_bucket, cutoff)
+        _prune(ip_bucket, cutoff)
+        return (
+            len(account_bucket) >= MAX_FAILED_LOGINS
+            or len(ip_bucket) >= MAX_IP_FAILED_LOGINS
+        )
+
+
+def _record_failure(client_ip: str, email: str, now: float) -> bool:
+    cutoff = now - LOGIN_WINDOW_SECONDS
+    with _rate_lock:
+        account_bucket = _account_failures[(client_ip, email)]
+        ip_bucket = _ip_failures[client_ip]
+        _prune(account_bucket, cutoff)
+        _prune(ip_bucket, cutoff)
+        account_bucket.append(now)
+        ip_bucket.append(now)
+        return (
+            len(account_bucket) >= MAX_FAILED_LOGINS
+            or len(ip_bucket) >= MAX_IP_FAILED_LOGINS
+        )
+
+
+def _clear_failures(client_ip: str, email: str) -> None:
+    with _rate_lock:
+        _account_failures.pop((client_ip, email), None)
 
 
 @auth_bp.route("/register", methods=["POST"])
@@ -17,6 +71,7 @@ def register():
     return jsonify({
         "message": "Registration is invitation-only"
     }), 403
+
 
 @auth_bp.route("/login", methods=["POST"])
 def login():
@@ -45,29 +100,38 @@ def login():
             "message": "Email and password required"
         }), 400
 
+    client_ip = request.remote_addr or "unknown"
+    now = time.monotonic()
+
+    if _is_rate_limited(client_ip, email, now):
+        return jsonify({
+            "message": "Too many failed login attempts. Please try again later."
+        }), 429
+
     with SessionLocal() as db:
         user = db.scalar(
             select(User).where(User.email == email)
         )
 
-        if user is None:
-            return jsonify({
-                "message": "Invalid email or password"
-            }), 401
-
-        if not verify_password(
-            password,
-            user.password_hash
-        ):
+        if user is None or not verify_password(password, user.password_hash):
+            if _record_failure(client_ip, email, now):
+                return jsonify({
+                    "message": "Too many failed login attempts. Please try again later."
+                }), 429
             return jsonify({
                 "message": "Invalid email or password"
             }), 401
 
         if not user.is_active:
+            if _record_failure(client_ip, email, now):
+                return jsonify({
+                    "message": "Too many failed login attempts. Please try again later."
+                }), 429
             return jsonify({
                 "message": "Invalid email or password"
             }), 403
 
+        _clear_failures(client_ip, email)
         token = create_access_token(user.id)
 
         return jsonify({
@@ -82,6 +146,7 @@ def login():
                 "role": user.role.value
             }
         }), 200
+
 
 @auth_bp.route("/me", methods=["GET"])
 @login_required
