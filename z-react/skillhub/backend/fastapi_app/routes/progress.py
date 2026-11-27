@@ -5,6 +5,7 @@ from sqlalchemy import select, func
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from shared.constants import QUIZ_PASS_MARK
 from shared.database import get_db
 from shared.models.user import User
 from shared.models.course import Course
@@ -101,6 +102,26 @@ def get_student_module(db, module_id, user):
     )
 
     return module
+
+
+def ensure_module_unlocked(db: Session, student_id: int, module: Module):
+    earlier_ids = db.scalars(
+        select(Module.id).where(
+            Module.course_id == module.course_id,
+            Module.position < module.position,
+        )
+    ).all()
+    if not earlier_ids:
+        return
+    completed_count = db.scalar(
+        select(func.count(ModuleProgress.id)).where(
+            ModuleProgress.student_id == student_id,
+            ModuleProgress.module_id.in_(earlier_ids),
+            ModuleProgress.completed.is_(True),
+        )
+    ) or 0
+    if completed_count < len(earlier_ids):
+        raise HTTPException(409, "Complete previous modules before continuing")
 
 
 @router.post(
@@ -207,6 +228,10 @@ def list_enrollments(
                 "name": student.name,
                 "email": student.email,
                 "enrollmentId": enrollment.id,
+                "enrolledAt": (
+                    enrollment.enrolled_at.isoformat()
+                    if enrollment.enrolled_at else None
+                ),
                 **({"progressPercentage": progress[student.id]} if student.id in progress else {})
             }
             for enrollment, student in rows
@@ -287,7 +312,8 @@ def complete_module(
         require_roles("student")
     )
 ):
-    get_student_module(db, module_id, user)
+    module = get_student_module(db, module_id, user)
+    ensure_module_unlocked(db, user.id, module)
 
     has_quiz = db.scalar(select(QuizQuestion.id).where(
         QuizQuestion.module_id == module_id
@@ -296,7 +322,7 @@ def complete_module(
         passed = db.scalar(select(QuizAttempt.id).where(
             QuizAttempt.module_id == module_id,
             QuizAttempt.student_id == user.id,
-            QuizAttempt.score >= 70,
+            QuizAttempt.score >= QUIZ_PASS_MARK,
         ).limit(1))
         if not passed:
             raise HTTPException(409, "Pass the module quiz before completing it")
@@ -341,7 +367,8 @@ def submit_quiz(
         require_roles("student")
     )
 ):
-    get_student_module(db, module_id, user)
+    module = get_student_module(db, module_id, user)
+    ensure_module_unlocked(db, user.id, module)
 
     questions = db.scalars(
         select(QuizQuestion).where(
@@ -437,6 +464,33 @@ def course_progress(
         ).all()
     )
 
+    module_ids = [module.id for module in modules]
+    quiz_module_ids = (
+        set(
+            db.scalars(
+                select(QuizQuestion.module_id)
+                .where(QuizQuestion.module_id.in_(module_ids))
+                .distinct()
+            ).all()
+        )
+        if module_ids
+        else set()
+    )
+    best_scores = (
+        dict(
+            db.execute(
+                select(QuizAttempt.module_id, func.max(QuizAttempt.score))
+                .where(
+                    QuizAttempt.student_id == user.id,
+                    QuizAttempt.module_id.in_(module_ids),
+                )
+                .group_by(QuizAttempt.module_id)
+            ).all()
+        )
+        if module_ids
+        else {}
+    )
+
     completed = sum(
         module.id in completed_ids
         for module in modules
@@ -449,17 +503,26 @@ def course_progress(
         if total else 0
     )
 
+    module_rows = []
+    previous_completed = True
+    for module in modules:
+        is_completed = module.id in completed_ids
+        module_rows.append(
+            {
+                "id": module.id,
+                "title": module.title,
+                "completed": is_completed,
+                "unlocked": previous_completed,
+                "hasQuiz": module.id in quiz_module_ids,
+                "bestScore": best_scores.get(module.id),
+            }
+        )
+        previous_completed = is_completed
+
     return {
         "courseId": course_id,
         "totalModules": total,
         "completedModules": completed,
         "progressPercentage": percentage,
-        "modules": [
-            {
-                "id": module.id,
-                "title": module.title,
-                "completed": module.id in completed_ids
-            }
-            for module in modules
-        ]
+        "modules": module_rows,
     }

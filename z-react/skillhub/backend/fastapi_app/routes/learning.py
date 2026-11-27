@@ -1,9 +1,11 @@
 
+from urllib.parse import urlparse
+
 from fastapi import (
     APIRouter, Depends, HTTPException
 )
-from pydantic import BaseModel, Field, model_validator
-from sqlalchemy import select
+from pydantic import BaseModel, Field, field_validator, model_validator
+from sqlalchemy import select, func
 from sqlalchemy.orm import Session
 
 from shared.database import get_db
@@ -56,6 +58,17 @@ class ModuleInput(BaseModel):
         default_factory=list,
         max_length=3
     )
+
+    @field_validator("videoUrl")
+    @classmethod
+    def validate_video_url(cls, value: str) -> str:
+        cleaned = value.strip()
+        if not cleaned:
+            return ""
+        parsed = urlparse(cleaned)
+        if parsed.scheme.lower() not in {"http", "https"} or not parsed.netloc:
+            raise ValueError("Video URL must use http:// or https://")
+        return cleaned
 
 
 def can_edit(course, user):
@@ -351,6 +364,16 @@ def delete_module(
 
     if not can_edit(course, user):
         raise HTTPException(403, "Permission denied")
+
+    if course.status == "published":
+        remaining = db.scalar(
+            select(func.count(Module.id)).where(
+                Module.course_id == course.id,
+                Module.id != module_id,
+            )
+        )
+        if not remaining:
+            raise HTTPException(422, "Published course must keep at least one module")
 
     db.delete(module)
     db.commit()

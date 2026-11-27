@@ -1,0 +1,1 @@
+QUIZ_PASS_MARK = 70
