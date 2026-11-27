@@ -42,7 +42,7 @@ export const addCourse = createAsyncThunk('courses/add', async (course: Omit<Cou
   const result = await api('/api/courses', postJson({
     title: course.title, category: course.category, description: course.description,
     thumbnailUrl: course.thumbnailUrl, instructorId: course.instructorId,
-    status: 'published', modules: course.modules.map(toServerModule)
+    status: course.status || 'published', modules: course.modules.map(toServerModule)
   }));
   return hydrate(result.course);
 });
@@ -63,7 +63,10 @@ export const updateCourse = createAsyncThunk('courses/update', async ({id,change
   })});
   return await hydrate(result.course);
 });
-export const deleteCourse = createAsyncThunk('courses/delete',async (id:string|number)=>{await api(`/api/courses/${id}`,{method:'DELETE'});return String(id);});
+export const deleteCourse = createAsyncThunk('courses/delete', async (id:string|number) => {
+  await api(`/api/courses/${id}?permanent=true`, { method: 'DELETE' });
+  return String(id);
+});
 const slice=createSlice({name:'courses',initialState,reducers:{clearCourses(state){state.items=[];state.error=null;}},extraReducers:builder=>{
   builder.addCase(fetchCourses.pending,state=>{state.loading=true;state.error=null;});
   builder.addCase(fetchCourses.fulfilled,(state,action)=>{state.loading=false;state.items=action.payload;});

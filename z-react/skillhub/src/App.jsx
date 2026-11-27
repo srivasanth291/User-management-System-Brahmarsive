@@ -24,9 +24,13 @@ import StudentDashboard from "./pages/StudentDashboard";
 import StudentProfile from "./pages/StudentProfile";
 import StudentSettings from "./pages/StudentSettings";
 import StaffCourseGuard from "./components/StaffCourseGuard";
+import ToastContainer from "./components/ui/ToastContainer";
+import ConfirmDialogHost from "./components/ui/ConfirmDialogHost";
 function App() {
   return (
     <BrowserRouter>
+      <ToastContainer />
+      <ConfirmDialogHost />
       <Routes>
         <Route path="/" element={<Login />} />
         <Route path="/login" element={<Login />} />

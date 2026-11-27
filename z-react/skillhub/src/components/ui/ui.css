@@ -1,0 +1,297 @@
+.sh-toast-stack {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 2000;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: min(380px, calc(100vw - 32px));
+}
+
+.sh-toast {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 500;
+  box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25);
+}
+
+.sh-toast-success {
+  background: #166534;
+}
+
+.sh-toast-error {
+  background: #b91c1c;
+}
+
+.sh-toast-info {
+  background: #1e40af;
+}
+
+.sh-toast-text {
+  overflow-wrap: anywhere;
+}
+
+.sh-toast-close {
+  flex-shrink: 0;
+  min-width: 44px;
+  min-height: 44px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: #ffffff;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.sh-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(15, 23, 42, 0.65);
+}
+
+.sh-confirm-dialog {
+  width: 100%;
+  max-width: 420px;
+  padding: 24px;
+  border-radius: 14px;
+  background: #ffffff;
+  color: #0f172a;
+  box-shadow: 0 20px 40px rgba(15, 23, 42, 0.3);
+  box-sizing: border-box;
+}
+
+.sh-confirm-dialog h2 {
+  margin: 0 0 10px;
+  font-size: 19px;
+  color: #0f172a;
+}
+
+.sh-confirm-dialog p {
+  margin: 0 0 20px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #334155;
+}
+
+.sh-confirm-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.sh-btn-primary,
+.sh-btn-secondary,
+.sh-btn-danger,
+.sh-page-btn {
+  min-height: 44px;
+  padding: 10px 18px;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.sh-btn-primary {
+  background: #002e83;
+  color: #ffffff;
+}
+
+.sh-btn-primary:hover {
+  background: #0143ac;
+}
+
+.sh-btn-secondary,
+.sh-page-btn {
+  background: #e2e8f0;
+  color: #1e293b;
+}
+
+.sh-btn-secondary:hover,
+.sh-page-btn:hover:not(:disabled) {
+  background: #cbd5e1;
+}
+
+.sh-btn-danger {
+  background: #b91c1c;
+  color: #ffffff;
+}
+
+.sh-btn-danger:hover {
+  background: #991b1b;
+}
+
+.sh-page-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.sh-loading-state {
+  padding: 12px 0;
+}
+
+.sh-skeleton-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.sh-skeleton-card {
+  padding: 16px;
+  border-radius: 14px;
+  border: 1px solid #e2e8f0;
+  background: #ffffff;
+}
+
+.sh-skeleton-line {
+  border-radius: 8px;
+  background: linear-gradient(90deg, #e2e8f0 25%, #f1f5f9 50%, #e2e8f0 75%);
+  background-size: 200% 100%;
+  animation: sh-shimmer 1.3s infinite linear;
+}
+
+.sh-skeleton-thumb {
+  height: 120px;
+  margin-bottom: 14px;
+}
+
+.sh-skeleton-title {
+  height: 18px;
+  width: 72%;
+  margin-bottom: 10px;
+}
+
+.sh-skeleton-sub {
+  height: 14px;
+  width: 48%;
+}
+
+@keyframes sh-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.sh-spinner-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 18px;
+  color: #334155;
+  font-size: 14px;
+}
+
+.sh-spinner {
+  width: 20px;
+  height: 20px;
+  border: 3px solid #cbd5e1;
+  border-top-color: #002e83;
+  border-radius: 50%;
+  animation: sh-spin 0.8s linear infinite;
+}
+
+@keyframes sh-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.sh-error-state,
+.sh-empty-state {
+  padding: 28px 20px;
+  border-radius: 12px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  text-align: center;
+  color: #334155;
+}
+
+.sh-error-state {
+  border-color: #fecaca;
+  background: #fef2f2;
+  color: #991b1b;
+}
+
+.sh-error-state p,
+.sh-empty-state p {
+  margin: 0 0 14px;
+  font-size: 14px;
+}
+
+.sh-empty-state h3 {
+  margin: 0 0 8px;
+  color: #0f172a;
+}
+
+.sh-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 22px;
+}
+
+.sh-page-info {
+  font-size: 14px;
+  font-weight: 600;
+  color: #334155;
+}
+
+@media (max-width: 900px) {
+  .sh-skeleton-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .sh-skeleton-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+html[data-skillhub-theme="dark"] .sh-confirm-dialog,
+html[data-skillhub-theme="dark"] .sh-skeleton-card,
+html[data-skillhub-theme="dark"] .sh-empty-state {
+  background: #1e293b;
+  border-color: #334155;
+  color: #f8fafc;
+}
+
+html[data-skillhub-theme="dark"] .sh-confirm-dialog h2,
+html[data-skillhub-theme="dark"] .sh-confirm-dialog p,
+html[data-skillhub-theme="dark"] .sh-empty-state h3,
+html[data-skillhub-theme="dark"] .sh-empty-state p,
+html[data-skillhub-theme="dark"] .sh-spinner-row,
+html[data-skillhub-theme="dark"] .sh-page-info {
+  color: #e2e8f0;
+}
+
+html[data-skillhub-theme="dark"] .sh-error-state {
+  background: #450a0a;
+  border-color: #7f1d1d;
+  color: #fecaca;
+}
+
+html[data-skillhub-theme="dark"] .sh-btn-secondary,
+html[data-skillhub-theme="dark"] .sh-page-btn {
+  background: #334155;
+  color: #f8fafc;
+}
