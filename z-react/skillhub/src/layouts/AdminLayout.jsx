@@ -20,7 +20,7 @@ function AdminLayout() {
       actions: [
         {
           label: "Invite Users",
-          path: "/admin/users",
+          path: "/admin/users?add=true",
           className: "invite-btn",
         },
         {
