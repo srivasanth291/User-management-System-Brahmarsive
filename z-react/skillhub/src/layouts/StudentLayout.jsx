@@ -20,7 +20,6 @@ function StudentLayout() {
   const menuItems = [
     { path: "/student/dashboard", icon: "🏠", label: "Dashboard" },
     { path: "/student/courses", icon: "📚", label: "My Courses" },
-    { path: "/student/profile", icon: "👤", label: "My Profile" },
     { path: "/student/settings", icon: "⚙️", label: "Settings" },
   ];
 

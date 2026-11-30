@@ -66,15 +66,6 @@ function Sidebar({ open, togglemenu }) {
             </li>
             <li>
               <NavLink
-                to="/admin/profile"
-                onClick={() => open && togglemenu()}
-                className={({ isActive }) => (isActive ? "active" : "")}
-              >
-                👤 My Profile
-              </NavLink>
-            </li>
-            <li>
-              <NavLink
                 to="/admin/settings"
                 onClick={() => open && togglemenu()}
                 className={({ isActive }) => (isActive ? "active" : "")}

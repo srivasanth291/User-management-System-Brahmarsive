@@ -40,7 +40,6 @@ function StaffLayout() {
     ...(canMapCourses
       ? [{ path: "/staff/course-mapping", icon: "🔗", label: "Course Mapping" }]
       : []),
-    { path: "/staff/profile", icon: "👤", label: "My Profile" },
     { path: "/staff/settings", icon: "⚙️", label: "Settings" },
   ];
 
