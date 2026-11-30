@@ -57,16 +57,14 @@ def test_cannot_publish_with_zero_modules_and_video_url_requires_http():
     assert api.patch(f"/api/courses/{course_id}", headers=admin, json={"status": "published"}).status_code == 422
 
     # Add module with valid https URL, publish, then block removing last module
-    mod = api.post(
-        f"/api/courses/{course_id}/modules",
+    patched = api.patch(
+        f"/api/courses/{course_id}",
         headers=admin,
-        json={"title": "Intro", "videoUrl": "https://example.org/video.mp4"},
+        json={"moduleEdits": [{"title": "Intro", "videoUrl": "https://example.org/video.mp4"}], "status": "published"},
     )
-    assert mod.status_code == 201
-    mod_id = mod.json()["module"]["id"]
-    assert api.patch(f"/api/courses/{course_id}", headers=admin, json={"status": "published"}).status_code == 200
+    assert patched.status_code == 200
+    mod_id = api.get(f"/api/courses/{course_id}/modules", headers=admin).json()["modules"][0]["id"]
     assert api.patch(f"/api/courses/{course_id}", headers=admin, json={"removedModuleIds": [mod_id]}).status_code == 422
-    assert api.delete(f"/api/modules/{mod_id}", headers=admin).status_code == 422
 
 
 def test_sequential_modules_best_score_and_no_answer_keys():
@@ -186,4 +184,4 @@ def test_only_admin_changes_instructor_and_hard_deletes_course():
     # Admin can change instructor and permanently delete even with enrollment
     assert api.patch(f"/api/courses/{cid}", headers=admin, json={"instructorId": staff2_id}).status_code == 200
     assert api.delete(f"/api/courses/{cid}?permanent=true", headers=admin).status_code == 200
-    assert api.get(f"/api/courses/{cid}", headers=admin).status_code == 404
+    assert all(c["id"] != cid for c in api.get("/api/courses", headers=admin).json()["courses"])

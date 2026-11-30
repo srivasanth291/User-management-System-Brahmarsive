@@ -211,35 +211,6 @@ def update_staff_permissions(
         "user": serialize_user(staff),
     }
 
-@router.get("/{user_id}")
-def get_user(
-    user_id: int,
-    db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user)
-):
-    target = db.get(User, user_id)
-
-    if target is None:
-        raise HTTPException(404, "User not found")
-
-    allowed = (
-        current_user.role == UserRole.ADMIN
-        or current_user.id == target.id
-        or (
-            current_user.role == UserRole.STAFF
-            and target.role == UserRole.STUDENT
-        )
-    )
-
-    if current_user.role == UserRole.STAFF and current_user.id != target.id:
-        check_permission(current_user, "view_students")
-
-    if not allowed:
-        raise HTTPException(403, "Permission denied")
-
-    return {"user": serialize_user(target)}
-
-
 @router.patch("/{user_id}")
 def update_user(
     user_id: int,

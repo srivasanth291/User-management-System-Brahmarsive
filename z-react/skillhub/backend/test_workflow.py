@@ -47,9 +47,8 @@ def test_invitation_through_completion(monkeypatch):
     course_id = api.post("/api/courses", headers=staff, json=course).json()["course"]["id"]
     path = f"/api/courses/{course_id}"
     question = {"question": "Choose A", "options": [{"text": "A", "isCorrect": True}, {"text": "B"}]}
-    assert api.post(path + "/modules", headers=staff, json={"title": "Lesson", "questions": [question]}).status_code == 201
-    assert api.patch(path, headers=staff, json={"status": "published"}).status_code == 200
-    assert api.get(path, headers=student).status_code == 404
+    assert api.patch(path, headers=staff, json={"moduleEdits": [{"title": "Lesson", "questions": [question]}], "status": "published"}).status_code == 200
+    assert all(c["id"] != course_id for c in api.get("/api/courses", headers=student).json()["courses"])
     assert api.post(path + "/enrollments", headers=admin, json={"studentId": student_id}).status_code == 201
     module = api.get(path + "/modules", headers=student).json()["modules"][0]
     module_path = f"/api/modules/{module['id']}"

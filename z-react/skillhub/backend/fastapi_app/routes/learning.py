@@ -256,36 +256,6 @@ def replace_module(db, module, data):
     )
 
 
-@router.post(
-    "/courses/{course_id}/modules",
-    status_code=201
-)
-def create_module(
-    course_id: int,
-    data: ModuleInput,
-    db: Session = Depends(get_db),
-    user: User = Depends(
-        require_roles("admin", "staff")
-    )
-):
-    course = get_course_or_404(db, course_id)
-
-    if not can_edit(course, user):
-        raise HTTPException(403, "Permission denied")
-
-    module = append_module(db, course_id, data)
-
-    db.commit()
-    db.refresh(module)
-
-    return {
-        "message": "Module created successfully",
-        "module": module_to_dict(
-            db, module, True
-        )
-    }
-
-
 @router.get("/courses/{course_id}/modules")
 def list_modules(
     course_id: int,
@@ -310,74 +280,4 @@ def list_modules(
             )
             for module in modules
         ]
-    }
-
-
-@router.put("/modules/{module_id}")
-def update_module(
-    module_id: int,
-    data: ModuleInput,
-    db: Session = Depends(get_db),
-    user: User = Depends(
-        require_roles("admin", "staff")
-    )
-):
-    module = db.get(Module, module_id)
-
-    if module is None:
-        raise HTTPException(404, "Module not found")
-
-    course = get_course_or_404(
-        db, module.course_id
-    )
-
-    if not can_edit(course, user):
-        raise HTTPException(403, "Permission denied")
-
-    replace_module(db, module, data)
-    db.commit()
-
-    return {
-        "message": "Module updated successfully",
-        "module": module_to_dict(
-            db, module, True
-        )
-    }
-
-
-@router.delete("/modules/{module_id}")
-def delete_module(
-    module_id: int,
-    db: Session = Depends(get_db),
-    user: User = Depends(
-        require_roles("admin", "staff")
-    )
-):
-    module = db.get(Module, module_id)
-
-    if module is None:
-        raise HTTPException(404, "Module not found")
-
-    course = get_course_or_404(
-        db, module.course_id
-    )
-
-    if not can_edit(course, user):
-        raise HTTPException(403, "Permission denied")
-
-    if course.status == "published":
-        remaining = db.scalar(
-            select(func.count(Module.id)).where(
-                Module.course_id == course.id,
-                Module.id != module_id,
-            )
-        )
-        if not remaining:
-            raise HTTPException(422, "Published course must keep at least one module")
-
-    db.delete(module)
-    db.commit()
-
-    return {
-        "message": "Module deleted successfully"
     }

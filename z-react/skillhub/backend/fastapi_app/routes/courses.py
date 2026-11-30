@@ -200,31 +200,6 @@ def get_courses(
     }
 
 
-@router.get("/{course_id}")
-def get_course(
-    course_id: int,
-    db: Session = Depends(get_db),
-    user: User = Depends(get_current_user)
-):
-    course = db.get(Course, course_id)
-
-    if course is None:
-        raise HTTPException(404, "Course not found")
-
-    if user.role.value == "student":
-        enrolled = db.scalar(select(Enrollment.id).where(Enrollment.course_id == course.id, Enrollment.student_id == user.id))
-        if course.status != "published" or enrolled is None:
-            raise HTTPException(404, "Course not found")
-
-    if user.role.value == "staff":
-        if (
-            course.created_by != user.id
-            and course.instructor_id != user.id
-        ):
-            raise HTTPException(403, "Permission denied")
-    return {"course": course_to_dict(course)}
-
-
 @router.patch("/{course_id}")
 def update_course(
     course_id: int,

@@ -66,13 +66,6 @@ def _clear_failures(client_ip: str, email: str) -> None:
         _account_failures.pop((client_ip, email), None)
 
 
-@auth_bp.route("/register", methods=["POST"])
-def register():
-    return jsonify({
-        "message": "Registration is invitation-only"
-    }), 403
-
-
 @auth_bp.route("/login", methods=["POST"])
 def login():
     data = request.get_json(silent=True)
