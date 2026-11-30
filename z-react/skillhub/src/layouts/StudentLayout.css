@@ -236,7 +236,19 @@
   background: #1e293b;
 }
 
+.student-sidebar-backdrop {
+  display: none;
+}
+
 @media (max-width: 1024px) {
+  .student-sidebar-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 105;
+    background: rgba(15, 23, 42, 0.45);
+  }
+
   .student-main,
   .student-main.expanded {
     margin-left: 0;
@@ -257,7 +269,7 @@
 
 @media (max-width: 768px) {
   .student-sidebar {
-    width: 240px;
+    width: 220px;
   }
 
   .student-main,
@@ -272,6 +284,7 @@
 
   .student-header {
     padding: 14px 14px 12px 14px;
+    gap: 10px 12px;
   }
 
   .student-header h1 {
@@ -279,9 +292,15 @@
   }
 
   .student-header-actions {
-    width: 100%;
-    justify-content: flex-start;
-    gap: 8px;
+    flex: 0 1 auto;
+    justify-content: flex-end;
+    gap: 6px;
+  }
+
+  .student-header-actions button {
+    min-height: 40px;
+    padding: 8px 12px;
+    font-size: 13px;
   }
 
   .student-page-content {
@@ -294,9 +313,17 @@
     padding: 12px;
   }
 
+  .student-header h1 {
+    font-size: 18px;
+  }
+
+  .student-header-actions {
+    gap: 4px;
+  }
+
   .student-header-actions button {
-    padding: 8px 12px;
-    font-size: 13px;
+    padding: 7px 10px;
+    font-size: 12px;
   }
 
   .student-page-content {

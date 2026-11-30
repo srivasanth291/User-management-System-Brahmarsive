@@ -154,6 +154,7 @@
 @media (max-width: 768px) {
   .staff-layout .staff-header {
     padding: 14px 14px 12px 14px;
+    gap: 10px 12px;
   }
 
   .staff-layout .staff-header-title {
@@ -161,9 +162,15 @@
   }
 
   .staff-layout .staff-header-actions {
-    width: 100%;
-    justify-content: flex-start;
-    gap: 8px;
+    flex: 0 1 auto;
+    justify-content: flex-end;
+    gap: 6px;
+  }
+
+  .staff-layout .staff-header-actions button {
+    min-height: 40px;
+    padding: 8px 12px;
+    font-size: 13px;
   }
 
   .staff-layout .staff-page-content {
@@ -176,8 +183,16 @@
     padding: 12px;
   }
 
+  .staff-layout .staff-header-title {
+    font-size: 18px;
+  }
+
+  .staff-layout .staff-header-actions {
+    gap: 4px;
+  }
+
   .staff-layout .staff-header-actions button {
-    padding: 8px 12px;
-    font-size: 13px;
+    padding: 7px 10px;
+    font-size: 12px;
   }
 }

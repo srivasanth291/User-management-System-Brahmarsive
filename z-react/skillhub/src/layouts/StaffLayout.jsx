@@ -66,6 +66,14 @@ function StaffLayout() {
 
   return (
     <div className="staff-layout">
+      {sidebarOpen && (
+        <div
+          className="staff-sidebar-backdrop"
+          aria-hidden="true"
+          onClick={() => setSidebarOpen(false)}
+        />
+      )}
+
       <aside className={sidebarOpen ? "staff-sidebar" : "staff-sidebar collapsed"}>
         <h2>SkillHub</h2>
 

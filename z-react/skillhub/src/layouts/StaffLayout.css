@@ -358,6 +358,10 @@
   overflow-x: auto;
 }
 
+.staff-layout .staff-sidebar-backdrop {
+  display: none;
+}
+
 @media (max-width: 1250px) {
   .staff-layout .staff-stats,
   .staff-layout .staff-course-grid {
@@ -366,6 +370,14 @@
 }
 
 @media (max-width: 1024px) {
+  .staff-layout .staff-sidebar-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 105;
+    background: rgba(15, 23, 42, 0.45);
+  }
+
   .staff-layout .staff-main,
   .staff-layout .staff-main.expanded {
     margin-left: 0;
@@ -393,27 +405,22 @@
     left: -220px;
   }
 
-  .staff-layout .staff-main,
-  .staff-layout .staff-main.expanded {
-    margin-left: 0;
-  }
-
   .staff-layout .staff-page-content {
-    padding: 20px 14px 24px;
+    padding: 18px 14px 24px;
   }
 
   .staff-layout .staff-stats,
   .staff-layout .staff-course-grid {
     grid-template-columns: 1fr;
-    gap: 15px;
+    gap: 14px;
   }
 
   .staff-layout .staff-stats {
-    margin-bottom: 22px;
+    margin-bottom: 20px;
   }
 
   .staff-layout .staff-stat-card {
-    min-height: 145px;
+    min-height: 140px;
     padding: 20px;
   }
 
@@ -424,11 +431,11 @@
 
 @media (max-width: 480px) {
   .staff-layout .staff-page-content {
-    padding: 16px 12px 22px;
+    padding: 14px 12px 20px;
   }
 
   .staff-layout .staff-stat-card {
-    min-height: 128px;
+    min-height: 126px;
     padding: 16px;
   }
 

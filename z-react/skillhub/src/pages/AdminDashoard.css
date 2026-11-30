@@ -215,20 +215,26 @@
   }
 }
 
-/* Tablet */
-
 @media (max-width: 768px) {
   .dashboard-quick-actions {
     grid-template-columns: 1fr;
-    gap: 20px;
+    gap: 18px;
+    margin-top: 24px;
   }
 
   .stats-container {
-    gap: 15px;
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .recent-course-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
   }
 
   .stat-card {
-    height: 160px;
+    height: auto;
+    min-height: 136px;
     padding: 20px;
   }
 
@@ -239,29 +245,16 @@
   .stat-card h2 {
     font-size: 30px;
   }
-
-  .recent-course-grid {
-    gap: 15px;
-  }
 }
 
-/* Mobile */
-
-@media (max-width: 600px) {
+@media (max-width: 480px) {
   .welcome-section h2 {
     font-size: 20px;
   }
 
-  .stats-container {
-    grid-template-columns: 1fr;
-  }
-
   .stat-card {
-    height: 145px;
-  }
-
-  .dashboard-quick-actions {
-    margin-top: 25px;
+    min-height: 120px;
+    padding: 16px;
   }
 
   .quick-image-card {

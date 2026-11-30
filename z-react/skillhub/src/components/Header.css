@@ -92,16 +92,26 @@
   .top-header {
     margin: 0 -14px;
     padding: 14px 14px 12px 64px;
+    gap: 10px 12px;
   }
 
   .top-header h1 {
     font-size: 20px;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
   }
 
   .header-actions {
-    width: 100%;
-    justify-content: flex-start;
-    gap: 8px;
+    flex: 0 1 auto;
+    justify-content: flex-end;
+    gap: 6px;
+  }
+
+  .header-actions button {
+    min-height: 40px;
+    padding: 8px 12px;
+    font-size: 13px;
   }
 }
 
@@ -110,8 +120,16 @@
     padding: 12px 12px 10px 60px;
   }
 
+  .top-header h1 {
+    font-size: 18px;
+  }
+
+  .header-actions {
+    gap: 4px;
+  }
+
   .header-actions button {
-    padding: 8px 12px;
-    font-size: 13px;
+    padding: 7px 10px;
+    font-size: 12px;
   }
 }

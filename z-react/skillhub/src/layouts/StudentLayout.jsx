@@ -14,7 +14,7 @@ function StudentLayout() {
   const navigate = useNavigate();
   const location = useLocation();
   const [sidebarOpen, setSidebarOpen] = useState(() =>
-    typeof window === "undefined" ? true : window.innerWidth > 768,
+    typeof window === "undefined" ? true : window.innerWidth > 1024,
   );
 
   const menuItems = [
@@ -41,6 +41,14 @@ function StudentLayout() {
 
   return (
     <div className="student-layout">
+      {sidebarOpen && (
+        <div
+          className="student-sidebar-backdrop"
+          aria-hidden="true"
+          onClick={() => setSidebarOpen(false)}
+        />
+      )}
+
       <aside
         className={
           sidebarOpen
@@ -57,7 +65,7 @@ function StudentLayout() {
               to={item.path}
               end={item.path === "/student/courses" ? false : true}
               onClick={() => {
-                if (window.innerWidth <= 768) setSidebarOpen(false);
+                if (window.innerWidth <= 1024) setSidebarOpen(false);
               }}
               className={({ isActive }) =>
                 isActive
