@@ -28,3 +28,21 @@
   outline: 3px solid #457ef8;
   outline-offset: 3px;
 }
+
+@media (max-width: 768px) {
+  .student-dashboard .student-quick-label {
+    left: 14px;
+    bottom: 14px;
+    padding: 10px 16px;
+    font-size: 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .student-dashboard .student-quick-label {
+    left: 10px;
+    bottom: 10px;
+    padding: 8px 12px;
+    font-size: 14px;
+  }
+}

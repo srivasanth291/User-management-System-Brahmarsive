@@ -236,6 +236,25 @@
   background: #1e293b;
 }
 
+@media (max-width: 1024px) {
+  .student-main,
+  .student-main.expanded {
+    margin-left: 0;
+  }
+
+  .student-sidebar {
+    box-shadow: 6px 0 24px rgba(15, 23, 42, 0.35);
+  }
+
+  .student-sidebar.collapsed {
+    box-shadow: none;
+  }
+
+  .student-page-content {
+    padding: 20px;
+  }
+}
+
 @media (max-width: 768px) {
   .student-sidebar {
     width: 240px;
@@ -266,6 +285,21 @@
   }
 
   .student-page-content {
-    padding: 20px 16px;
+    padding: 18px 14px;
+  }
+}
+
+@media (max-width: 480px) {
+  .student-header {
+    padding: 12px;
+  }
+
+  .student-header-actions button {
+    padding: 8px 12px;
+    font-size: 13px;
+  }
+
+  .student-page-content {
+    padding: 14px 12px;
   }
 }

@@ -33,3 +33,19 @@
     border-radius: 5px;
     cursor: pointer;
 }
+
+@media (max-width: 768px) {
+    .login {
+        margin: 64px auto;
+        padding: 24px;
+    }
+}
+
+@media (max-width: 480px) {
+    .login {
+        width: 100%;
+        max-width: calc(100% - 24px);
+        margin: 40px auto;
+        padding: 18px;
+    }
+}

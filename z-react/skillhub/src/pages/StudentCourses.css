@@ -49,3 +49,20 @@
   background: #457ef8;
   transition: width 0.3s ease;
 }
+
+@media (max-width: 768px) {
+  .student-courses .student-course-item:hover {
+    transform: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .student-courses .student-course-footer {
+    margin-top: 12px;
+  }
+
+  .student-courses .student-course-footer button {
+    font-size: 13px;
+    padding: 10px 12px;
+  }
+}

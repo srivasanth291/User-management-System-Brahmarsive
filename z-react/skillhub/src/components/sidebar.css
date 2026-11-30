@@ -112,6 +112,16 @@
   background: #241b80;
 }
 
+@media (max-width: 1024px) {
+  .main-content.shifted {
+    margin-left: 0;
+  }
+
+  .sidebar.open {
+    box-shadow: 6px 0 24px rgba(15, 23, 42, 0.35);
+  }
+}
+
 @media (max-width: 768px) {
   .sidebar {
     width: 220px;

@@ -82,6 +82,12 @@
   color: #dc2626;
 }
 
+@media (max-width: 1024px) {
+  .top-header {
+    padding: 14px 18px 12px 66px;
+  }
+}
+
 @media (max-width: 768px) {
   .top-header {
     margin: 0 -14px;
@@ -96,5 +102,16 @@
     width: 100%;
     justify-content: flex-start;
     gap: 8px;
+  }
+}
+
+@media (max-width: 480px) {
+  .top-header {
+    padding: 12px 12px 10px 60px;
+  }
+
+  .header-actions button {
+    padding: 8px 12px;
+    font-size: 13px;
   }
 }

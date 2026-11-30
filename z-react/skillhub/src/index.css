@@ -1,7 +1,21 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
 body {
   margin: 0;
+  max-width: 100%;
+  overflow-x: hidden;
   font-family: Arial, sans-serif;
   background: #e7e7ef;
+}
+
+img,
+video {
+  max-width: 100%;
 }
 
 button,

@@ -145,6 +145,12 @@
   background: #1e293b;
 }
 
+@media (max-width: 1024px) {
+  .staff-layout .staff-header {
+    padding: 14px 18px 12px 16px;
+  }
+}
+
 @media (max-width: 768px) {
   .staff-layout .staff-header {
     padding: 14px 14px 12px 14px;
@@ -162,5 +168,16 @@
 
   .staff-layout .staff-page-content {
     padding-top: 20px;
+  }
+}
+
+@media (max-width: 480px) {
+  .staff-layout .staff-header {
+    padding: 12px;
+  }
+
+  .staff-layout .staff-header-actions button {
+    padding: 8px 12px;
+    font-size: 13px;
   }
 }
