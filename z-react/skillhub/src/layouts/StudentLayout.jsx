@@ -10,7 +10,7 @@ import { useAuth } from "../context/useAuth";
 import "./StudentLayout.css";
 
 function StudentLayout() {
-  const { currentUser, logout } = useAuth();
+  const { logout } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const [sidebarOpen, setSidebarOpen] = useState(() =>
@@ -103,10 +103,26 @@ function StudentLayout() {
             <h1>{pageTitle}</h1>
           </div>
 
-          <div className="student-header-right">
-            <span className="student-header-name">
-              {currentUser?.name || "Student"}
-            </span>
+          <div className="student-header-actions">
+            {location.pathname === "/student/dashboard" && (
+              <button
+                type="button"
+                className="student-courses-btn"
+                onClick={() => navigate("/student/courses")}
+              >
+                My Courses
+              </button>
+            )}
+
+            <button
+              type="button"
+              className="student-notification-btn"
+              title="Notification settings"
+              aria-label="Notification settings"
+              onClick={() => navigate("/student/settings")}
+            >
+              🔔
+            </button>
 
             <button
               type="button"

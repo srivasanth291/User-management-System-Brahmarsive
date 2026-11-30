@@ -26,6 +26,7 @@ function StaffLayout() {
   }
 
   const canViewStudents = hasPermission(currentUser, "view_students");
+  const canCreateCourse = hasPermission(currentUser, "create_course");
   const canMapCourses =
     hasPermission(currentUser, "assign_course") ||
     hasPermission(currentUser, "unassign_course");
@@ -107,9 +108,34 @@ function StaffLayout() {
             <h1 className="staff-header-title">{currentTitle}</h1>
           </div>
 
-          <div className="staff-header-user">
-            <span className="staff-header-name">{currentUser.name || "Staff"}</span>
-            <span className="staff-role-label">Staff</span>
+          <div className="staff-header-actions">
+            {location.pathname === "/staff/dashboard" && canCreateCourse && (
+              <button
+                type="button"
+                className="staff-create-btn"
+                onClick={() => navigate("/staff/courses/create")}
+              >
+                Create Course
+              </button>
+            )}
+
+            <button
+              type="button"
+              className="staff-notification-btn"
+              title="Notification settings"
+              aria-label="Notification settings"
+              onClick={() => navigate("/staff/settings")}
+            >
+              🔔
+            </button>
+
+            <button
+              type="button"
+              className="staff-profile-btn"
+              onClick={() => navigate("/staff/profile")}
+            >
+              My Profile
+            </button>
           </div>
         </header>
 

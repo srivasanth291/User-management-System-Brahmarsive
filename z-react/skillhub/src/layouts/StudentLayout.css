@@ -100,39 +100,49 @@
 .student-header {
   position: sticky;
   top: 0;
-  z-index: 50;
+  z-index: 100;
   display: flex;
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 12px 20px;
-  min-height: 85px;
-  padding: 12px 30px;
+  min-height: 76px;
+  padding: 16px 20px 14px 16px;
   background: #e7e7ef;
   border-bottom: 1px solid #d5d5df;
+  box-sizing: border-box;
+  font-family: Arial, sans-serif;
 }
 
-.student-header-left,
-.student-header-right {
+.student-header-left {
   display: flex;
   align-items: center;
-  gap: 20px;
+  gap: 12px;
   min-width: 0;
 }
 
-.student-menu-toggle {
+.student-header-actions {
   display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.student-menu-toggle {
+  display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  width: 44px;
-  height: 44px;
-  padding: 0;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 6px;
   border: none;
   border-radius: 8px;
   background: transparent;
   color: #1e293b;
   font-size: 26px;
+  line-height: 1;
   cursor: pointer;
 }
 
@@ -142,36 +152,47 @@
 
 .student-header h1 {
   margin: 0;
-  color: #111827;
-  font-size: 28px;
+  color: #0f172a;
+  font-size: 24px;
   font-weight: 700;
+  line-height: 1.2;
 }
 
-.student-header-name {
-  font-size: 15px;
-  font-weight: 600;
-}
-
-.student-profile-btn {
+.student-header-actions button {
+  position: static;
   min-height: 44px;
-  padding: 10px 18px;
+  font-family: Arial, sans-serif;
   border: none;
-  border-radius: 8px;
-  background: #1d4ed8;
-  color: #ffffff;
+  padding: 10px 16px;
+  border-radius: 30px;
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
+  white-space: nowrap;
 }
 
-.student-profile-btn:hover {
-  background: #1e40af;
+.student-courses-btn {
+  background: #1d4ed8;
+  color: #ffffff;
+}
+
+.student-notification-btn {
+  min-width: 44px;
+  background: transparent;
+  font-size: 20px !important;
+  padding: 8px !important;
+  color: #1e293b;
+}
+
+.student-profile-btn {
+  background: transparent;
+  color: #1e293b;
 }
 
 .student-page-content {
   width: 100%;
   min-width: 0;
-  padding: 28px 30px;
+  padding: 24px 30px;
 }
 
 [data-skillhub-theme="dark"] .student-layout,
@@ -180,9 +201,19 @@
   color: #f8fafc;
 }
 
+[data-skillhub-theme="dark"] .student-header {
+  border-bottom-color: #334155;
+}
+
 [data-skillhub-theme="dark"] .student-header h1,
-[data-skillhub-theme="dark"] .student-menu-toggle {
+[data-skillhub-theme="dark"] .student-menu-toggle,
+[data-skillhub-theme="dark"] .student-notification-btn,
+[data-skillhub-theme="dark"] .student-profile-btn {
   color: #f8fafc;
+}
+
+[data-skillhub-theme="dark"] .student-menu-toggle:hover {
+  background: #1e293b;
 }
 
 @media (max-width: 768px) {
@@ -201,21 +232,17 @@
   }
 
   .student-header {
-    min-height: 72px;
-    padding: 12px 16px;
-  }
-
-  .student-header-left,
-  .student-header-right {
-    gap: 10px;
+    padding: 14px 14px 12px 14px;
   }
 
   .student-header h1 {
     font-size: 20px;
   }
 
-  .student-header-name {
-    display: none;
+  .student-header-actions {
+    width: 100%;
+    justify-content: flex-start;
+    gap: 8px;
   }
 
   .student-page-content {

@@ -2,43 +2,44 @@
 .staff-layout .staff-header {
   position: sticky;
   top: 0;
-  z-index: 50;
+  z-index: 100;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 20px;
+  flex-wrap: wrap;
+  gap: 12px 20px;
   width: 100%;
-  height: 85px;
-  min-height: 85px;
-  padding: 0 30px;
+  min-height: 76px;
+  padding: 16px 20px 14px 16px;
   background: #e7e7ef;
   border-bottom: 1px solid #d5d5df;
   box-shadow: none;
   box-sizing: border-box;
+  font-family: Arial, sans-serif;
 }
 
 .staff-layout .staff-header-left {
   display: flex;
   align-items: center;
-  gap: 20px;
+  gap: 12px;
   min-width: 0;
 }
 
 .staff-layout .staff-menu-toggle {
   position: static;
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  width: 42px;
-  height: 42px;
-  padding: 0;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 6px;
   margin: 0;
   background: transparent;
   border: none;
   border-radius: 8px;
-  color: #555555;
-  font-size: 28px;
+  color: #1e293b;
+  font-size: 26px;
   line-height: 1;
   cursor: pointer;
 }
@@ -50,42 +51,53 @@
 .staff-layout .staff-header-title {
   margin: 0;
   padding: 0;
-  color: #111827;
-  font-size: 28px;
+  color: #0f172a;
+  font-size: 24px;
   font-weight: 700;
   line-height: 1.2;
-  white-space: nowrap;
 }
 
-.staff-layout .staff-header-user {
+.staff-layout .staff-header-actions {
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  flex-shrink: 0;
-  gap: 14px;
-  color: #111827;
-  font-size: 15px;
-  font-weight: 600;
+  gap: 12px;
+  flex-wrap: wrap;
 }
 
-.staff-layout .staff-header-name {
-  color: #111827;
-}
-
-.staff-layout .staff-role-label {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 7px 15px;
+.staff-layout .staff-header-actions button {
+  position: static;
+  min-height: 44px;
+  font-family: Arial, sans-serif;
+  border: none;
+  padding: 10px 16px;
   border-radius: 30px;
-  background: #e0e7ff;
-  color: #1d4ed8;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.staff-layout .staff-create-btn {
+  background: #15803d;
+  color: #ffffff;
+}
+
+.staff-layout .staff-notification-btn {
+  min-width: 44px;
+  background: transparent;
+  font-size: 20px !important;
+  padding: 8px !important;
+  color: #1e293b;
+}
+
+.staff-layout .staff-profile-btn {
+  background: transparent;
+  color: #1e293b;
 }
 
 .staff-layout .staff-page-content {
-  padding-top: 28px;
+  padding-top: 24px;
 }
 
 .staff-layout .staff-welcome-section h2 {
@@ -96,39 +108,35 @@
   font-size: 22px;
 }
 
+[data-skillhub-theme="dark"] .staff-layout .staff-header {
+  background: #0f172a;
+  border-bottom-color: #334155;
+}
+
+[data-skillhub-theme="dark"] .staff-layout .staff-header-title,
+[data-skillhub-theme="dark"] .staff-layout .staff-menu-toggle,
+[data-skillhub-theme="dark"] .staff-layout .staff-notification-btn,
+[data-skillhub-theme="dark"] .staff-layout .staff-profile-btn {
+  color: #f8fafc;
+}
+
+[data-skillhub-theme="dark"] .staff-layout .staff-menu-toggle:hover {
+  background: #1e293b;
+}
+
 @media (max-width: 768px) {
   .staff-layout .staff-header {
-    height: 72px;
-    min-height: 72px;
-    padding: 0 18px;
-  }
-
-  .staff-layout .staff-header-left {
-    gap: 12px;
+    padding: 14px 14px 12px 14px;
   }
 
   .staff-layout .staff-header-title {
-    font-size: 21px;
-    white-space: normal;
+    font-size: 20px;
   }
 
-  .staff-layout .staff-menu-toggle {
-    width: 36px;
-    height: 36px;
-    font-size: 25px;
-  }
-
-  .staff-layout .staff-header-user {
+  .staff-layout .staff-header-actions {
+    width: 100%;
+    justify-content: flex-start;
     gap: 8px;
-  }
-
-  .staff-layout .staff-header-name {
-    display: none;
-  }
-
-  .staff-layout .staff-role-label {
-    padding: 6px 10px;
-    font-size: 12px;
   }
 
   .staff-layout .staff-page-content {
