@@ -10,7 +10,6 @@ import { confirmDialog } from "../components/ui/confirm";
 import { EmptyState, ErrorState, LoadingState } from "../components/ui/DataState";
 import PaginationBar from "../components/ui/PaginationBar";
 import "./AdminCourseMapping.css";
-import "./StaffCourseMapping.css";
 
 const PAGE_SIZE = 10;
 
