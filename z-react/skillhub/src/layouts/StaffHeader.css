@@ -10,7 +10,7 @@
   gap: 12px 20px;
   width: 100%;
   min-height: 76px;
-  padding: 16px 20px 14px 16px;
+  padding: 16px 20px 14px 68px;
   background: #e7e7ef;
   border-bottom: 1px solid #d5d5df;
   box-shadow: none;
@@ -21,16 +21,17 @@
 .staff-layout .staff-header-left {
   display: flex;
   align-items: center;
-  gap: 12px;
   min-width: 0;
 }
 
 .staff-layout .staff-menu-toggle {
-  position: static;
+  position: fixed;
+  top: 16px;
+  left: 16px;
+  z-index: 130;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  flex-shrink: 0;
   min-width: 44px;
   min-height: 44px;
   padding: 6px;
@@ -42,6 +43,11 @@
   font-size: 26px;
   line-height: 1;
   cursor: pointer;
+  transition: left 0.3s ease;
+}
+
+.staff-layout .staff-menu-toggle.open {
+  left: 252px;
 }
 
 .staff-layout .staff-menu-toggle:hover {
@@ -147,33 +153,25 @@
 
 @media (max-width: 1024px) {
   .staff-layout .staff-header {
-    padding: 14px 18px 12px 16px;
-  }
-
-  .staff-layout .staff-menu-toggle.open {
-    position: fixed;
-    top: 16px;
-    left: 252px;
-    z-index: 130;
-    background: #ffffff;
-    color: #1e293b;
-    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.25);
+    padding: 14px 18px 12px 66px;
   }
 }
 
 @media (max-width: 768px) {
   .staff-layout .staff-menu-toggle.open {
-    top: 14px;
     left: 228px;
   }
 
   .staff-layout .staff-header {
-    padding: 14px 14px 12px 14px;
+    padding: 14px 14px 12px 64px;
     gap: 10px 12px;
   }
 
   .staff-layout .staff-header-title {
     font-size: 20px;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
   }
 
   .staff-layout .staff-header-actions {
@@ -195,7 +193,7 @@
 
 @media (max-width: 480px) {
   .staff-layout .staff-header {
-    padding: 12px;
+    padding: 12px 12px 10px 60px;
   }
 
   .staff-layout .staff-header-title {

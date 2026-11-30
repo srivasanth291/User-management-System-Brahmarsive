@@ -74,6 +74,16 @@ function StaffLayout() {
         />
       )}
 
+      <button
+        type="button"
+        className={sidebarOpen ? "staff-menu-toggle open" : "staff-menu-toggle"}
+        onClick={toggleSidebar}
+        aria-label={sidebarOpen ? "Close sidebar" : "Open sidebar"}
+        aria-expanded={sidebarOpen}
+      >
+        ☰
+      </button>
+
       <aside className={sidebarOpen ? "staff-sidebar" : "staff-sidebar collapsed"}>
         <h2>SkillHub</h2>
 
@@ -97,16 +107,6 @@ function StaffLayout() {
       <div className={sidebarOpen ? "staff-main" : "staff-main expanded"}>
         <header className="staff-header">
           <div className="staff-header-left">
-            <button
-              type="button"
-              className={sidebarOpen ? "staff-menu-toggle open" : "staff-menu-toggle"}
-              onClick={toggleSidebar}
-              aria-label={sidebarOpen ? "Close sidebar" : "Open sidebar"}
-              aria-expanded={sidebarOpen}
-            >
-              ☰
-            </button>
-
             <h1 className="staff-header-title">{currentTitle}</h1>
           </div>
 
