@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 
 from shared.database import get_db
 from shared.models.user import User
-from shared.security import decode_access_token
+from shared.security import decode_access_token_with_version
 
 
 bearer_scheme = HTTPBearer(auto_error=False)
@@ -30,7 +30,7 @@ def get_current_user(
         )
 
     try:
-        user_id = decode_access_token(
+        user_id, token_version = decode_access_token_with_version(
             credentials.credentials
         )
 
@@ -44,7 +44,7 @@ def get_current_user(
         select(User).where(User.id == user_id)
     )
 
-    if user is None or not user.is_active:
+    if user is None or not user.is_active or token_version != user.token_version:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="User not found or inactive"

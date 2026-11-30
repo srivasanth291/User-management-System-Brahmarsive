@@ -132,7 +132,7 @@ def login():
             }), 403
 
         _clear_failures(client_ip, email)
-        token = create_access_token(user.id)
+        token = create_access_token(user.id, user.token_version)
 
         return jsonify({
             "message": "Login successful",
@@ -146,6 +146,17 @@ def login():
                 "role": user.role.value
             }
         }), 200
+
+
+@auth_bp.route("/logout", methods=["POST"])
+@login_required
+def logout():
+    with SessionLocal() as db:
+        user = db.scalar(select(User).where(User.id == g.current_user["id"]))
+        if user is not None:
+            user.token_version += 1
+            db.commit()
+    return jsonify({"message": "Logged out successfully"}), 200
 
 
 @auth_bp.route("/me", methods=["GET"])

@@ -25,10 +25,13 @@ export default function ChangePasswordCard({ idPrefix = "profile" }) {
 
     setSaving(true);
     try {
-      await api(
+      const result = await api(
         "/api/users/me/change-password",
         postJson({ currentPassword, newPassword }),
       );
+      if (result?.access_token) {
+        sessionStorage.setItem("skillhub_access_token", result.access_token);
+      }
       setCurrentPassword("");
       setNewPassword("");
       setConfirmPassword("");

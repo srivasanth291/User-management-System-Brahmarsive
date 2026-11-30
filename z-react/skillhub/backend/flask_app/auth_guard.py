@@ -6,7 +6,7 @@ from sqlalchemy import select
 
 from shared.database import SessionLocal
 from shared.models.user import User
-from shared.security import decode_access_token
+from shared.security import decode_access_token_with_version
 
 
 def login_required(function):
@@ -26,7 +26,7 @@ def login_required(function):
             }), 401
 
         try:
-            user_id = decode_access_token(token)
+            user_id, token_version = decode_access_token_with_version(token)
 
         except (jwt.InvalidTokenError, ValueError):
             return jsonify({
@@ -38,7 +38,7 @@ def login_required(function):
                 select(User).where(User.id == user_id)
             )
 
-            if user is None or not user.is_active:
+            if user is None or not user.is_active or token_version != user.token_version:
                 return jsonify({
                     "message": "User not found or inactive"
                 }), 401

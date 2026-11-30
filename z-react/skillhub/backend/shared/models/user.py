@@ -72,6 +72,12 @@ class User(Base):
         default=True,
         nullable=False
     )
+    token_version: Mapped[int] = mapped_column(
+        Integer,
+        default=1,
+        server_default="1",
+        nullable=False
+    )
     permissions: Mapped[list[str]] = mapped_column(
         JSONB,
         nullable=False,

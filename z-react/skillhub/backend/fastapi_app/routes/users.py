@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 
 from shared.database import get_db
 from shared.models.user import DEFAULT_USER_PREFERENCES, User, UserRole
-from shared.security import hash_password, verify_password
+from shared.security import create_access_token, hash_password, verify_password
 from fastapi_app.dependencies import (
     get_current_user,
     require_roles,
@@ -159,8 +159,13 @@ def change_my_password(
     if data.newPassword == data.currentPassword:
         raise HTTPException(422, "New password must be different from current password")
     current_user.password_hash = hash_password(data.newPassword)
+    current_user.token_version += 1
     db.commit()
-    return {"message": "Password updated successfully"}
+    db.refresh(current_user)
+    return {
+        "message": "Password updated successfully",
+        "access_token": create_access_token(current_user.id, current_user.token_version),
+    }
 
 @router.put("/{user_id}/permissions")
 def update_staff_permissions(

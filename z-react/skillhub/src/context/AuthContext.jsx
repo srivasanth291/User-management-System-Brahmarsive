@@ -58,10 +58,17 @@ export function AuthProvider({ children }) {
   }
 
   function logout() {
+    const token = sessionStorage.getItem(TOKEN_KEY);
     sessionStorage.removeItem(TOKEN_KEY);
     sessionStorage.removeItem(USER_KEY);
     setCurrentUser(null);
     window.dispatchEvent(new Event("skillhub-auth-change"));
+    if (token) {
+      authApi("/api/auth/logout", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}` },
+      }).catch(() => {});
+    }
   }
 
   return (

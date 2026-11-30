@@ -86,8 +86,63 @@ def test_five_wrong_logins_returns_429_and_change_password():
     assert api.post("/api/users/me/change-password", json={"currentPassword": "a", "newPassword": "b"*8}).status_code == 401
     assert api.post("/api/users/me/change-password", headers=headers, json={"currentPassword": "wrong", "newPassword": "new-password-1"}).status_code == 400
     assert api.post("/api/users/me/change-password", headers=headers, json={"currentPassword": "initial-password", "newPassword": "short"}).status_code == 422
-    assert api.post("/api/users/me/change-password", headers=headers, json={"currentPassword": "initial-password", "newPassword": "new-password-1"}).status_code == 200
+    pw_resp = api.post("/api/users/me/change-password", headers=headers, json={"currentPassword": "initial-password", "newPassword": "new-password-1"})
+    assert pw_resp.status_code == 200
+    new_token = pw_resp.json().get("access_token")
+    assert new_token
+    # Old token is revoked after password change; new token works
+    assert api.get("/api/users/me", headers=headers).status_code == 401
+    assert api.get("/api/users/me", headers={"Authorization": f"Bearer {new_token}"}).status_code == 200
 
     assert auth.post("/api/auth/login", json={"email": "security-user@example.org", "password": "initial-password"}).status_code == 401
     assert auth.post("/api/auth/login", json={"email": "security-user@example.org", "password": "new-password-1"}).status_code == 200
+    reset_login_rate_limits()
+
+
+def test_logout_revokes_token_across_flask_and_fastapi():
+    from fastapi.testclient import TestClient
+    from fastapi_app.main import app
+    from flask_app.app import app as flask_app
+    from flask_app.routes.auth import reset_login_rate_limits
+    from shared.database import SessionLocal
+    from shared.models.user import User, UserRole
+
+    reset_login_rate_limits()
+    with SessionLocal.begin() as db:
+        db.add(
+            User(
+                name="Logout Test User",
+                email="logout-test@example.org",
+                role=UserRole.STUDENT,
+                password_hash=hash_password("logout-pass-1"),
+            )
+        )
+
+    auth = flask_app.test_client()
+    api = TestClient(app)
+
+    # Unauthenticated logout returns 401
+    assert auth.post("/api/auth/logout").status_code == 401
+
+    login_resp = auth.post("/api/auth/login", json={"email": "logout-test@example.org", "password": "logout-pass-1"})
+    assert login_resp.status_code == 200
+    token = login_resp.get_json()["access_token"]
+    headers = {"Authorization": f"Bearer {token}"}
+
+    # Token works on both Flask (/api/auth/me) and FastAPI (/api/users/me) before logout
+    assert auth.get("/api/auth/me", headers=headers).status_code == 200
+    assert api.get("/api/users/me", headers=headers).status_code == 200
+
+    # Logout succeeds and revokes the token immediately on both backends
+    logout_resp = auth.post("/api/auth/logout", headers=headers)
+    assert logout_resp.status_code == 200
+    assert auth.get("/api/auth/me", headers=headers).status_code == 401
+    assert api.get("/api/users/me", headers=headers).status_code == 401
+    assert auth.post("/api/auth/logout", headers=headers).status_code == 401
+
+    # Logging in again issues a valid new token
+    relogin = auth.post("/api/auth/login", json={"email": "logout-test@example.org", "password": "logout-pass-1"})
+    assert relogin.status_code == 200
+    new_headers = {"Authorization": f"Bearer {relogin.get_json()['access_token']}"}
+    assert api.get("/api/users/me", headers=new_headers).status_code == 200
     reset_login_rate_limits()
