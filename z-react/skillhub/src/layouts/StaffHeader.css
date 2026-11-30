@@ -96,6 +96,21 @@
   color: #1e293b;
 }
 
+.staff-layout .staff-logout-icon-btn {
+  min-width: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px !important;
+  background: transparent;
+  color: #1e293b;
+}
+
+.staff-layout .staff-logout-icon-btn:hover {
+  background: #dcdce6;
+  color: #dc2626;
+}
+
 .staff-layout .staff-page-content {
   padding-top: 24px;
 }
@@ -116,8 +131,14 @@
 [data-skillhub-theme="dark"] .staff-layout .staff-header-title,
 [data-skillhub-theme="dark"] .staff-layout .staff-menu-toggle,
 [data-skillhub-theme="dark"] .staff-layout .staff-notification-btn,
-[data-skillhub-theme="dark"] .staff-layout .staff-profile-btn {
+[data-skillhub-theme="dark"] .staff-layout .staff-profile-btn,
+[data-skillhub-theme="dark"] .staff-layout .staff-logout-icon-btn {
   color: #f8fafc;
+}
+
+[data-skillhub-theme="dark"] .staff-layout .staff-logout-icon-btn:hover {
+  background: #1e293b;
+  color: #f87171;
 }
 
 [data-skillhub-theme="dark"] .staff-layout .staff-menu-toggle:hover {

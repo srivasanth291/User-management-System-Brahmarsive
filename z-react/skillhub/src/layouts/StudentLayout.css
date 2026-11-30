@@ -188,6 +188,21 @@
   color: #1e293b;
 }
 
+.student-logout-icon-btn {
+  min-width: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px !important;
+  background: transparent;
+  color: #1e293b;
+}
+
+.student-logout-icon-btn:hover {
+  background: #dcdce6;
+  color: #dc2626;
+}
+
 .student-page-content {
   width: 100%;
   min-width: 0;
@@ -207,8 +222,14 @@
 [data-skillhub-theme="dark"] .student-header h1,
 [data-skillhub-theme="dark"] .student-menu-toggle,
 [data-skillhub-theme="dark"] .student-notification-btn,
-[data-skillhub-theme="dark"] .student-profile-btn {
+[data-skillhub-theme="dark"] .student-profile-btn,
+[data-skillhub-theme="dark"] .student-logout-icon-btn {
   color: #f8fafc;
+}
+
+[data-skillhub-theme="dark"] .student-logout-icon-btn:hover {
+  background: #1e293b;
+  color: #f87171;
 }
 
 [data-skillhub-theme="dark"] .student-menu-toggle:hover {
