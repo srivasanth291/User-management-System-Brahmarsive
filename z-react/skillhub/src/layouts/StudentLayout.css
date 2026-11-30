@@ -265,9 +265,24 @@
   .student-page-content {
     padding: 20px;
   }
+
+  .student-menu-toggle.open {
+    position: fixed;
+    top: 16px;
+    left: 252px;
+    z-index: 130;
+    background: #ffffff;
+    color: #1e293b;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.25);
+  }
 }
 
 @media (max-width: 768px) {
+  .student-menu-toggle.open {
+    top: 14px;
+    left: 228px;
+  }
+
   .student-sidebar {
     width: 220px;
   }

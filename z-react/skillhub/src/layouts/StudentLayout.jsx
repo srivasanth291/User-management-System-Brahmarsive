@@ -91,7 +91,7 @@ function StudentLayout() {
           <div className="student-header-left">
             <button
               type="button"
-              className="student-menu-toggle"
+              className={sidebarOpen ? "student-menu-toggle open" : "student-menu-toggle"}
               onClick={() => setSidebarOpen((previous) => !previous)}
               aria-label="Toggle sidebar"
               aria-expanded={sidebarOpen}

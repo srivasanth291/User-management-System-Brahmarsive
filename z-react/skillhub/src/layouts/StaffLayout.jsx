@@ -99,7 +99,7 @@ function StaffLayout() {
           <div className="staff-header-left">
             <button
               type="button"
-              className="staff-menu-toggle"
+              className={sidebarOpen ? "staff-menu-toggle open" : "staff-menu-toggle"}
               onClick={toggleSidebar}
               aria-label={sidebarOpen ? "Close sidebar" : "Open sidebar"}
               aria-expanded={sidebarOpen}
