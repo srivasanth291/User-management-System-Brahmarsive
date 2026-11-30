@@ -129,81 +129,6 @@
   margin-left: 0;
 }
 
-.staff-layout .staff-header {
-  position: sticky;
-  top: 0;
-  z-index: 100;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 12px 20px;
-  width: 100%;
-  min-height: 76px;
-  padding: 16px 25px 14px 72px;
-  background: #e7e7ef;
-  border-bottom: 1px solid #d5d5df;
-  box-shadow: none;
-  transition: padding-left 0.3s ease;
-}
-
-.staff-layout .staff-main.expanded .staff-header {
-  padding-left: 72px;
-}
-
-.staff-layout .staff-menu-toggle {
-  position: fixed;
-  top: 16px;
-  left: 256px;
-  z-index: 120;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
-  padding: 6px;
-  border: 0;
-  border-radius: 7px;
-  background: transparent;
-  color: #1e293b;
-  font-size: 26px;
-  line-height: 1;
-  cursor: pointer;
-  transition: left 0.3s ease;
-}
-
-.staff-layout .staff-main.expanded .staff-menu-toggle {
-  left: 16px;
-}
-
-.staff-layout .staff-menu-toggle:hover,
-.staff-layout .staff-menu-toggle:focus-visible {
-  background: #dedee8;
-}
-
-.staff-layout .staff-header-user {
-  display: flex;
-  justify-content: flex-end;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 12px;
-  min-width: 0;
-  color: #111827;
-  font-size: 15px;
-  font-weight: 600;
-}
-
-.staff-layout .staff-role-label {
-  display: inline-flex;
-  align-items: center;
-  padding: 8px 15px;
-  border-radius: 30px;
-  background: #e0e7ff;
-  color: #1d4ed8;
-  font-size: 13px;
-  font-weight: 600;
-}
-
 .staff-layout .staff-page-content {
   min-width: 0;
   max-width: 100%;
@@ -455,20 +380,6 @@
     margin-left: 0;
   }
 
-  .staff-layout .staff-header,
-  .staff-layout .staff-main.expanded .staff-header {
-    padding: 14px 16px 12px 64px;
-  }
-
-  .staff-layout .staff-menu-toggle {
-    left: 228px;
-    top: 14px;
-  }
-
-  .staff-layout .staff-main.expanded .staff-menu-toggle {
-    left: 14px;
-  }
-
   .staff-layout .staff-page-content {
     padding: 20px 14px 24px;
   }
@@ -490,10 +401,6 @@
 
   .staff-layout .staff-dashboard-section {
     padding: 18px;
-  }
-
-  .staff-layout .staff-header-user {
-    font-size: 13px;
   }
 }
 
