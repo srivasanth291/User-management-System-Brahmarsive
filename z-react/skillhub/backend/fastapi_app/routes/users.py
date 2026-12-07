@@ -1,7 +1,7 @@
 
 from typing import Literal
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from pydantic import BaseModel, EmailStr, Field
 from sqlalchemy import select, func
 from sqlalchemy.exc import IntegrityError
@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 
 from shared.database import get_db
 from shared.models.user import DEFAULT_USER_PREFERENCES, User, UserRole
-from shared.security import create_access_token, hash_password, verify_password
+from shared.security import SESSION_COOKIE_NAME, create_access_token, hash_password, verify_password
 from fastapi_app.dependencies import (
     get_current_user,
     require_roles,
@@ -151,6 +151,7 @@ def update_my_preferences(
 @router.post("/me/change-password")
 def change_my_password(
     data: ChangePasswordInput,
+    response: Response,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
@@ -162,9 +163,17 @@ def change_my_password(
     current_user.token_version += 1
     db.commit()
     db.refresh(current_user)
+    new_token = create_access_token(current_user.id, current_user.token_version)
+    response.set_cookie(
+        SESSION_COOKIE_NAME,
+        new_token,
+        httponly=True,
+        samesite="Lax",
+        path="/",
+    )
     return {
         "message": "Password updated successfully",
-        "access_token": create_access_token(current_user.id, current_user.token_version),
+        "access_token": new_token,
     }
 
 @router.put("/{user_id}/permissions")

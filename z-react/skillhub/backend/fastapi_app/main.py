@@ -32,10 +32,17 @@ from fastapi_app.routes.invitations import (
 
 
 app = FastAPI(title="SkillHub FastAPI")
+frontend_origin = os.getenv("FRONTEND_URL", "http://localhost:5173").rstrip("/")
+allowed_origins = [frontend_origin]
+if "://localhost:" in frontend_origin:
+    allowed_origins.append(frontend_origin.replace("://localhost:", "://127.0.0.1:", 1))
+elif "://127.0.0.1:" in frontend_origin:
+    allowed_origins.append(frontend_origin.replace("://127.0.0.1:", "://localhost:", 1))
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[os.getenv("FRONTEND_URL", "http://localhost:5173").rstrip("/")],
-    allow_credentials=False,
+    allow_origins=allowed_origins,
+    allow_credentials=True,
     allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
     allow_headers=["Authorization", "Content-Type"],
 )

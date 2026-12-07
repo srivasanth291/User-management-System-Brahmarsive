@@ -1,6 +1,6 @@
 from collections.abc import Callable
 import jwt
-from fastapi import Depends, HTTPException, status
+from fastapi import Depends, HTTPException, Request, status
 from fastapi.security import (
     HTTPBearer,
     HTTPAuthorizationCredentials
@@ -10,20 +10,27 @@ from sqlalchemy.orm import Session
 
 from shared.database import get_db
 from shared.models.user import User
-from shared.security import decode_access_token_with_version
+from shared.security import SESSION_COOKIE_NAME, decode_access_token_with_version
 
 
 bearer_scheme = HTTPBearer(auto_error=False)
 
 
 def get_current_user(
+    request: Request,
     credentials: HTTPAuthorizationCredentials | None = Depends(
         bearer_scheme
     ),
     db: Session = Depends(get_db)
 ) -> User:
 
-    if credentials is None:
+    raw_token = (
+        credentials.credentials
+        if credentials is not None
+        else request.cookies.get(SESSION_COOKIE_NAME)
+    )
+
+    if not raw_token:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Authentication required"
@@ -31,7 +38,7 @@ def get_current_user(
 
     try:
         user_id, token_version = decode_access_token_with_version(
-            credentials.credentials
+            raw_token
         )
 
     except (jwt.InvalidTokenError, ValueError):

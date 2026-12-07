@@ -8,13 +8,18 @@ from flask_app.routes.auth import auth_bp
 app = Flask(__name__)
 
 frontend_origin = os.getenv("FRONTEND_URL", "http://localhost:5173").rstrip("/")
+allowed_origins = [frontend_origin]
+if "://localhost:" in frontend_origin:
+    allowed_origins.append(frontend_origin.replace("://localhost:", "://127.0.0.1:", 1))
+elif "://127.0.0.1:" in frontend_origin:
+    allowed_origins.append(frontend_origin.replace("://127.0.0.1:", "://localhost:", 1))
 
-# Allow React frontend to access Flask API
 CORS(
     app,
+    supports_credentials=True,
     resources={
         r"/api/*": {
-            "origins": [frontend_origin],
+            "origins": allowed_origins,
             "methods": [
                 "GET",
                 "POST",
@@ -31,7 +36,6 @@ CORS(
     },
 )
 
-# Register authentication routes
 app.register_blueprint(
     auth_bp,
     url_prefix="/api/auth"

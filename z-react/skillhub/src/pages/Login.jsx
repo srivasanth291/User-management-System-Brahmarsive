@@ -1,6 +1,6 @@
 
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Navigate, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/useAuth";
 
 import "./Login.css";
@@ -11,9 +11,18 @@ function Login() {
 
   const navigate = useNavigate();
 
-  const { login } = useAuth();
+  const { currentUser, login } = useAuth();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+
+  if (currentUser?.role) {
+    return (
+      <Navigate
+        to={`/${currentUser.role.toLowerCase()}/dashboard`}
+        replace
+      />
+    );
+  }
 
   async function handleLogin(e) {
     e.preventDefault();

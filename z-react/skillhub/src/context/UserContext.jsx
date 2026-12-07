@@ -5,12 +5,11 @@ import { UserContext } from "./useUsers";
 export function UserProvider({ children }) {
   const [users, setUsers] = useState([]);
   const [invitations, setInvitations] = useState([]);
-  const [loading, setLoading] = useState(Boolean(sessionStorage.getItem("skillhub_access_token")));
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
-  const refreshUsers = useCallback(async () => {
-    const token = sessionStorage.getItem("skillhub_access_token");
-    if (!token) {
+  const refreshUsers = useCallback(async (authenticated = true) => {
+    if (!authenticated) {
       setUsers([]);
       setInvitations([]);
       setError(null);
@@ -36,7 +35,6 @@ export function UserProvider({ children }) {
         }
         nextInvitations = (await api("/api/invitations")).invitations;
       }
-      if (sessionStorage.getItem("skillhub_access_token") !== token) return;
       setInvitations(nextInvitations);
       setUsers([
         ...directory.map((item) => ({
@@ -54,23 +52,24 @@ export function UserProvider({ children }) {
           })),
       ]);
     } catch (err) {
-      if (sessionStorage.getItem("skillhub_access_token") !== token) return;
       setError(err?.message || "Unable to load users");
     } finally {
-      if (sessionStorage.getItem("skillhub_access_token") === token || !sessionStorage.getItem("skillhub_access_token")) {
-        setLoading(false);
-      }
+      setLoading(false);
     }
   }, []);
 
   useEffect(() => {
-    const listener = () => refreshUsers();
-    window.addEventListener("skillhub-auth-change", listener);
-    window.addEventListener("skillhub-session-expired", listener);
-    listener();
+    const onAuthChange = (event) => {
+      refreshUsers(Boolean(event.detail?.authenticated));
+    };
+    const onExpired = () => {
+      refreshUsers(false);
+    };
+    window.addEventListener("skillhub-auth-change", onAuthChange);
+    window.addEventListener("skillhub-session-expired", onExpired);
     return () => {
-      window.removeEventListener("skillhub-auth-change", listener);
-      window.removeEventListener("skillhub-session-expired", listener);
+      window.removeEventListener("skillhub-auth-change", onAuthChange);
+      window.removeEventListener("skillhub-session-expired", onExpired);
     };
   }, [refreshUsers]);
 

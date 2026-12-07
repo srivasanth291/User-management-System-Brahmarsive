@@ -146,3 +146,45 @@ def test_logout_revokes_token_across_flask_and_fastapi():
     new_headers = {"Authorization": f"Bearer {relogin.get_json()['access_token']}"}
     assert api.get("/api/users/me", headers=new_headers).status_code == 200
     reset_login_rate_limits()
+
+
+def test_httponly_cookie_session_across_flask_and_fastapi():
+    from fastapi.testclient import TestClient
+    from fastapi_app.main import app
+    from flask_app.app import app as flask_app
+    from flask_app.routes.auth import reset_login_rate_limits
+    from shared.database import SessionLocal
+    from shared.models.user import User, UserRole
+    from shared.security import SESSION_COOKIE_NAME
+
+    reset_login_rate_limits()
+    with SessionLocal.begin() as db:
+        db.add(
+            User(
+                name="Cookie Session User",
+                email="cookie-session@example.org",
+                role=UserRole.STUDENT,
+                password_hash=hash_password("cookie-pass-1"),
+            )
+        )
+
+    auth = flask_app.test_client()
+    api = TestClient(app)
+
+    login_resp = auth.post("/api/auth/login", json={"email": "cookie-session@example.org", "password": "cookie-pass-1"})
+    assert login_resp.status_code == 200
+    set_cookie = login_resp.headers.get("Set-Cookie", "")
+    assert f"{SESSION_COOKIE_NAME}=" in set_cookie
+    assert "HttpOnly" in set_cookie
+
+    cookie_value = login_resp.get_json()["access_token"]
+    # Works on both Flask and FastAPI using only the session cookie (no Authorization header)
+    assert auth.get("/api/auth/me").status_code == 200
+    assert api.get("/api/users/me", cookies={SESSION_COOKIE_NAME: cookie_value}).status_code == 200
+
+    # Logout clears the cookie and revokes token_version so even a replayed cookie fails 401
+    logout_resp = auth.post("/api/auth/logout")
+    assert logout_resp.status_code == 200
+    assert auth.get("/api/auth/me").status_code == 401
+    assert api.get("/api/users/me", cookies={SESSION_COOKIE_NAME: cookie_value}).status_code == 401
+    reset_login_rate_limits()

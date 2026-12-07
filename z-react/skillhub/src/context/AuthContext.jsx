@@ -1,74 +1,90 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { authApi, postJson } from "../api/client";
-
 import { AuthContext } from "./useAuth";
-const USER_KEY = "skillhub_current_user";
-const TOKEN_KEY = "skillhub_access_token";
+
+function emitAuthChange(authenticated) {
+  window.dispatchEvent(
+    new CustomEvent("skillhub-auth-change", { detail: { authenticated } }),
+  );
+}
 
 export function AuthProvider({ children }) {
-  const [currentUser, setCurrentUser] = useState(() => {
-    try {
-      return sessionStorage.getItem(TOKEN_KEY)
-        ? JSON.parse(sessionStorage.getItem(USER_KEY))
-        : null;
-    } catch {
-      return null;
-    }
-  });
-  const [checking, setChecking] = useState(
-    Boolean(sessionStorage.getItem(TOKEN_KEY)),
-  );
+  const [currentUser, setCurrentUser] = useState(null);
+  const [checking, setChecking] = useState(true);
+  const currentUserRef = useRef(null);
 
   useEffect(() => {
-    if (!sessionStorage.getItem(TOKEN_KEY)) return;
-    authApi("/api/auth/me")
-      .then(({ user }) => setCurrentUser(user))
-      .catch(() => {
-        sessionStorage.removeItem(TOKEN_KEY);
+    currentUserRef.current = currentUser;
+  }, [currentUser]);
+
+  useEffect(() => {
+    let active = true;
+
+    async function syncSession(initial = false) {
+      try {
+        const { user } = await authApi("/api/auth/me");
+        if (!active) return;
+        const previous = currentUserRef.current;
+        const changed =
+          !previous ||
+          previous.id !== user.id ||
+          previous.role !== user.role;
+        setCurrentUser(user);
+        if (initial || changed) {
+          emitAuthChange(true);
+        }
+      } catch {
+        if (!active) return;
+        const hadUser = Boolean(currentUserRef.current);
         setCurrentUser(null);
-      })
-      .finally(() => setChecking(false));
-  }, []);
+        if (hadUser) {
+          emitAuthChange(false);
+        }
+      } finally {
+        if (active && initial) {
+          setChecking(false);
+        }
+      }
+    }
 
-  useEffect(() => {
+    syncSession(true);
+
+    const handleFocus = () => {
+      if (document.visibilityState === "hidden") return;
+      syncSession(false);
+    };
+    window.addEventListener("focus", handleFocus);
+    document.addEventListener("visibilitychange", handleFocus);
+
     const expired = () => {
-      sessionStorage.removeItem(TOKEN_KEY);
+      const hadUser = Boolean(currentUserRef.current);
       setCurrentUser(null);
+      if (hadUser) emitAuthChange(false);
     };
     window.addEventListener("skillhub-session-expired", expired);
-    return () =>
-      window.removeEventListener("skillhub-session-expired", expired);
-  }, []);
 
-  useEffect(() => {
-    if (currentUser)
-      sessionStorage.setItem(USER_KEY, JSON.stringify(currentUser));
-    else sessionStorage.removeItem(USER_KEY);
-  }, [currentUser]);
+    return () => {
+      active = false;
+      window.removeEventListener("focus", handleFocus);
+      document.removeEventListener("visibilitychange", handleFocus);
+      window.removeEventListener("skillhub-session-expired", expired);
+    };
+  }, []);
 
   async function login(email, password) {
     const result = await authApi(
       "/api/auth/login",
       postJson({ email, password }),
     );
-    sessionStorage.setItem(TOKEN_KEY, result.access_token);
     setCurrentUser(result.user);
-    window.dispatchEvent(new Event("skillhub-auth-change"));
+    emitAuthChange(true);
     return result.user;
   }
 
   function logout() {
-    const token = sessionStorage.getItem(TOKEN_KEY);
-    sessionStorage.removeItem(TOKEN_KEY);
-    sessionStorage.removeItem(USER_KEY);
     setCurrentUser(null);
-    window.dispatchEvent(new Event("skillhub-auth-change"));
-    if (token) {
-      authApi("/api/auth/logout", {
-        method: "POST",
-        headers: { Authorization: `Bearer ${token}` },
-      }).catch(() => {});
-    }
+    emitAuthChange(false);
+    authApi("/api/auth/logout", { method: "POST" }).catch(() => {});
   }
 
   return (

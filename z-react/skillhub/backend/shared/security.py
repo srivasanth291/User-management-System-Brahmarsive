@@ -11,6 +11,7 @@ JWT_ALGORITHM = "HS256"
 JWT_EXPIRE_MINUTES = int(
     os.getenv("JWT_EXPIRE_MINUTES", "30")
 )
+SESSION_COOKIE_NAME = "skillhub_session"
 password_hasher = PasswordHash.recommended()
 
 def hash_password(password: str) -> str:

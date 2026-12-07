@@ -8,7 +8,7 @@ from sqlalchemy import select
 from flask_app.auth_guard import login_required
 from shared.database import SessionLocal
 from shared.models.user import User
-from shared.security import create_access_token, verify_password
+from shared.security import SESSION_COOKIE_NAME, create_access_token, verify_password
 
 
 auth_bp = Blueprint("auth", __name__)
@@ -127,7 +127,7 @@ def login():
         _clear_failures(client_ip, email)
         token = create_access_token(user.id, user.token_version)
 
-        return jsonify({
+        response = jsonify({
             "message": "Login successful",
             "access_token": token,
             "token_type": "bearer",
@@ -138,7 +138,15 @@ def login():
                 "permissions": user.permissions or [],
                 "role": user.role.value
             }
-        }), 200
+        })
+        response.set_cookie(
+            SESSION_COOKIE_NAME,
+            token,
+            httponly=True,
+            samesite="Lax",
+            path="/",
+        )
+        return response, 200
 
 
 @auth_bp.route("/logout", methods=["POST"])
@@ -149,7 +157,9 @@ def logout():
         if user is not None:
             user.token_version += 1
             db.commit()
-    return jsonify({"message": "Logged out successfully"}), 200
+    response = jsonify({"message": "Logged out successfully"})
+    response.delete_cookie(SESSION_COOKIE_NAME, path="/", samesite="Lax")
+    return response, 200
 
 
 @auth_bp.route("/me", methods=["GET"])
