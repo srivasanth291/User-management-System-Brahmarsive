@@ -25,12 +25,17 @@ export function AuthProvider({ children }) {
         const { user } = await authApi("/api/auth/me");
         if (!active) return;
         const previous = currentUserRef.current;
-        const changed =
+        const identityChanged =
           !previous ||
           previous.id !== user.id ||
           previous.role !== user.role;
-        setCurrentUser(user);
-        if (initial || changed) {
+        const dataChanged =
+          identityChanged ||
+          JSON.stringify(previous) !== JSON.stringify(user);
+        if (dataChanged) {
+          setCurrentUser(user);
+        }
+        if (initial || identityChanged) {
           emitAuthChange(true, user);
         }
       } catch {
