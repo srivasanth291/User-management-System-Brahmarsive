@@ -2,9 +2,9 @@ import { useEffect, useRef, useState } from "react";
 import { authApi, postJson } from "../api/client";
 import { AuthContext } from "./useAuth";
 
-function emitAuthChange(authenticated) {
+function emitAuthChange(authenticated, user = null) {
   window.dispatchEvent(
-    new CustomEvent("skillhub-auth-change", { detail: { authenticated } }),
+    new CustomEvent("skillhub-auth-change", { detail: { authenticated, user } }),
   );
 }
 
@@ -31,7 +31,7 @@ export function AuthProvider({ children }) {
           previous.role !== user.role;
         setCurrentUser(user);
         if (initial || changed) {
-          emitAuthChange(true);
+          emitAuthChange(true, user);
         }
       } catch {
         if (!active) return;
@@ -77,7 +77,7 @@ export function AuthProvider({ children }) {
       postJson({ email, password }),
     );
     setCurrentUser(result.user);
-    emitAuthChange(true);
+    emitAuthChange(true, result.user);
     return result.user;
   }
 

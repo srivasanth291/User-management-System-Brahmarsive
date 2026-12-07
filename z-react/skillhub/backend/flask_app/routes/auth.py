@@ -135,8 +135,11 @@ def login():
                 "id": user.id,
                 "name": user.name,
                 "email": user.email,
+                "phone": user.phone,
+                "isActive": user.is_active,
                 "permissions": user.permissions or [],
-                "role": user.role.value
+                "role": user.role.value,
+                "createdAt": user.created_at.isoformat() if user.created_at else None,
             }
         })
         response.set_cookie(

@@ -8,7 +8,7 @@ export function UserProvider({ children }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
-  const refreshUsers = useCallback(async (authenticated = true) => {
+  const refreshUsers = useCallback(async (authenticated = true, authUser = null) => {
     if (!authenticated) {
       setUsers([]);
       setInvitations([]);
@@ -19,7 +19,7 @@ export function UserProvider({ children }) {
     setLoading(true);
     setError(null);
     try {
-      const { user } = await api("/api/users/me");
+      const user = authUser || (await api("/api/users/me")).user;
       const directory = [user];
       let nextInvitations = [];
       if (user.role !== "student") {
@@ -60,7 +60,7 @@ export function UserProvider({ children }) {
 
   useEffect(() => {
     const onAuthChange = (event) => {
-      refreshUsers(Boolean(event.detail?.authenticated));
+      refreshUsers(Boolean(event.detail?.authenticated), event.detail?.user || null);
     };
     const onExpired = () => {
       refreshUsers(false);
